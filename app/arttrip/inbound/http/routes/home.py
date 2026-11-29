@@ -2,6 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
+from arttrip.application.domain.image.exceptions import ImageError
 from arttrip.application.port.input.home.queries import (
     ListGenreExhibitsQuery,
     ListTodayExhibitsQuery,
@@ -66,7 +67,11 @@ def list_genre_exhibits(
     )
 
 
-@router.get("/exhibitHalls", response_model=HomeExhibitHallListResponse)
+@router.get(
+    "/exhibitHalls",
+    response_model=HomeExhibitHallListResponse,
+    responses=error_responses(ImageError.storage_unavailable),
+)
 def list_home_exhibit_halls(
     use_case: ListHomeExhibitHallsUseCaseDep,
 ) -> HomeExhibitHallListResponse:
