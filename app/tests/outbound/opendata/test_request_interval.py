@@ -51,18 +51,22 @@ class TestRequestInterval:
             excluded_areas=frozenset(),
             min_request_interval_seconds=INTERVAL_SECONDS,
         )
-        threads = [
-            threading.Thread(
-                target=adapter.fetch_page, kwargs={"page_no": 1, "size": 1}
-            )
-            for _ in range(CALLER_COUNT)
-        ]
+
+        errors: list[BaseException] = []
+        def call() -> None:
+            try:
+                adapter.fetch_page(page_no=1, size=1)
+            except BaseException as error:
+                errors.append(error)
+
+        threads = [threading.Thread(target=call) for _ in range(CALLER_COUNT)]
 
         for thread in threads:
             thread.start()
         for thread in threads:
             thread.join()
 
+        assert errors == []
         turn_times = sorted(clock.last_reading_by_thread.values())
         assert len(turn_times) == CALLER_COUNT
         assert all(
