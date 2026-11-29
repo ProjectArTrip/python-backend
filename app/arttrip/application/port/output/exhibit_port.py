@@ -4,7 +4,6 @@ from datetime import date
 
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.exhibit.exhibit_hall import ExhibitHall
 from arttrip.application.domain.exhibit.exhibit_list_sort import (
     ExhibitListCursor,
     ExhibitListSort,
@@ -46,16 +45,6 @@ class ExhibitPort(ABC):
         pass
 
     @abstractmethod
-    def list_halls_with_ongoing(
-        self, *, today: date, keyword: str | None, offset: int, limit: int
-    ) -> list[tuple[ExhibitHall, int]]:
-        pass
-
-    @abstractmethod
-    def count_halls_with_ongoing(self, *, today: date, keyword: str | None) -> int:
-        pass
-
-    @abstractmethod
     def search_page(
         self,
         *,
@@ -88,10 +77,6 @@ class ExhibitPort(ABC):
         pass
 
     @abstractmethod
-    def find_hall_by_name(self, name: str) -> ExhibitHall | None:
-        pass
-
-    @abstractmethod
     def exists_same(self, *, hall_id: int, title: str, start_date: date | None) -> bool:
         pass
 
@@ -105,10 +90,6 @@ class ExhibitPort(ABC):
 
     @abstractmethod
     def find_existing_keys(self, keys: Collection[ExhibitKey]) -> set[ExhibitKey]:
-        pass
-
-    @abstractmethod
-    def find_halls_by_names(self, names: Collection[str]) -> list[ExhibitHall]:
         pass
 
     @abstractmethod

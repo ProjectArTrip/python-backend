@@ -9,16 +9,16 @@ from arttrip.application.port.input.home.queries import (
 from arttrip.inbound.http.dependencies.auth import OptionalUserDep
 from arttrip.inbound.http.dependencies.home import (
     ListGenreExhibitsUseCaseDep,
-    ListHomeVenuesUseCaseDep,
+    ListHomeExhibitHallsUseCaseDep,
     ListTodayExhibitsUseCaseDep,
 )
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.routes.exhibits import to_exhibit_summary_response
 from arttrip.inbound.http.schemas.home import (
+    HomeExhibitHallListResponse,
+    HomeExhibitHallResponse,
     HomeExhibitListResponse,
     HomeGenreParams,
-    HomeVenueListResponse,
-    HomeVenueResponse,
 )
 
 router = APIRouter()
@@ -66,19 +66,21 @@ def list_genre_exhibits(
     )
 
 
-@router.get("/venues", response_model=HomeVenueListResponse)
-def list_home_venues(use_case: ListHomeVenuesUseCaseDep) -> HomeVenueListResponse:
-    venues = use_case.list_home_venues()
-    return HomeVenueListResponse(
-        venues=[
-            HomeVenueResponse(
-                venue_id=venue.venue_id,
-                name=venue.name,
-                region=venue.region,
-                latitude=float(venue.latitude),
-                longitude=float(venue.longitude),
-                ongoing_exhibit_count=venue.ongoing_exhibit_count,
+@router.get("/exhibitHalls", response_model=HomeExhibitHallListResponse)
+def list_home_exhibit_halls(
+    use_case: ListHomeExhibitHallsUseCaseDep,
+) -> HomeExhibitHallListResponse:
+    exhibit_halls = use_case.list_home_exhibit_halls()
+    return HomeExhibitHallListResponse(
+        exhibit_halls=[
+            HomeExhibitHallResponse(
+                exhibit_hall_id=exhibit_hall.exhibit_hall_id,
+                name=exhibit_hall.name,
+                region=exhibit_hall.region,
+                latitude=float(exhibit_hall.latitude),
+                longitude=float(exhibit_hall.longitude),
+                ongoing_exhibit_count=exhibit_hall.ongoing_exhibit_count,
             )
-            for venue in venues
+            for exhibit_hall in exhibit_halls
         ]
     )

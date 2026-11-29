@@ -3,11 +3,11 @@ from decimal import Decimal
 
 import pytest
 from arttrip.application.domain.exhibit.exhibit import Exhibit
-from arttrip.application.domain.exhibit.exhibit_hall import ExhibitHall
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.application.domain.exhibit.exhibit_status_policy import (
     ExhibitStatusPolicy,
 )
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.util.exception import DomainException
 
 POLICY = ExhibitStatusPolicy(ending_soon_days=7)

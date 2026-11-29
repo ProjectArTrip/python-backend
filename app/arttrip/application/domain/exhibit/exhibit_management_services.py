@@ -187,7 +187,7 @@ class CreateExhibitService(CreateExhibitUseCase):
                 *find_keywords(uow, KeywordType.GENRE, command.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, command.style_names),
             ]
-            hall = uow.exhibits.find_hall_by_name(hall_name)
+            hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
                 hall = new_hall(command, country_code=country.code)
             else:

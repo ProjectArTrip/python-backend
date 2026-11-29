@@ -12,8 +12,8 @@ class HomeGenreParams(ApiModel):
     genre_id: int = Field(gt=0)
 
 
-class HomeVenueResponse(ApiModel):
-    venue_id: int
+class HomeExhibitHallResponse(ApiModel):
+    exhibit_hall_id: int
     name: str
     region: str
     latitude: float
@@ -21,5 +21,5 @@ class HomeVenueResponse(ApiModel):
     ongoing_exhibit_count: int
 
 
-class HomeVenueListResponse(ApiModel):
-    venues: list[HomeVenueResponse]
+class HomeExhibitHallListResponse(ApiModel):
+    exhibit_halls: list[HomeExhibitHallResponse]

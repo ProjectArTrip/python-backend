@@ -1,6 +1,6 @@
 import pytest
 from arttrip.application.domain.exhibit.country import Country
-from arttrip.application.domain.exhibit.exhibit_hall import DEFAULT_COUNTRY_CODE
+from arttrip.application.domain.exhibit_hall.exhibit_hall import DEFAULT_COUNTRY_CODE
 from arttrip.application.util.exception import DomainException
 
 

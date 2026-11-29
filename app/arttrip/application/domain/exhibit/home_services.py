@@ -7,18 +7,20 @@ from arttrip.application.domain.exhibit.exhibit_services import to_exhibit_summa
 from arttrip.application.domain.exhibit.exhibit_status_policy import (
     ExhibitStatusPolicy,
 )
-from arttrip.application.domain.exhibit.venue_services import to_venue_summary
+from arttrip.application.domain.exhibit_hall.exhibit_hall_services import (
+    to_exhibit_hall_search_item,
+)
 from arttrip.application.port.input.exhibit.results import ExhibitSummary
+from arttrip.application.port.input.exhibit_hall.results import ExhibitHallSearchItem
 from arttrip.application.port.input.home.queries import (
     ListGenreExhibitsQuery,
     ListTodayExhibitsQuery,
 )
 from arttrip.application.port.input.home.use_cases import (
     ListGenreExhibitsUseCase,
-    ListHomeVenuesUseCase,
+    ListHomeExhibitHallsUseCase,
     ListTodayExhibitsUseCase,
 )
-from arttrip.application.port.input.venue.results import VenueSummary
 from arttrip.application.port.output.today_exhibit_cache_port import (
     TodayExhibitCachePort,
 )
@@ -94,18 +96,20 @@ class ListGenreExhibitsService(ListGenreExhibitsUseCase):
             )
 
 
-class ListHomeVenuesService(ListHomeVenuesUseCase):
+class ListHomeExhibitHallsService(ListHomeExhibitHallsUseCase):
     def __init__(self, *, uow: UnitOfWork, size: int) -> None:
         self._uow = uow
         self._size = size
 
-    def list_home_venues(self) -> tuple[VenueSummary, ...]:
+    def list_home_exhibit_halls(self) -> tuple[ExhibitHallSearchItem, ...]:
         today = to_service_date(datetime.now(UTC))
         with self._uow as uow:
-            rows = uow.exhibits.list_halls_with_ongoing(
+            rows = uow.exhibit_halls.list_halls_with_ongoing(
                 today=today, keyword=None, offset=0, limit=self._size
             )
-            return tuple(to_venue_summary(hall, count) for hall, count in rows)
+            return tuple(
+                to_exhibit_hall_search_item(hall, count) for hall, count in rows
+            )
 
 
 def _to_summaries(

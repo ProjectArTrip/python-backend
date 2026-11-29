@@ -9,6 +9,7 @@ from arttrip.application.domain.exhibit.exhibit_search import (
     ExhibitSearch,
     ExhibitSortField,
 )
+from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 from arttrip.application.port.input.exhibit.commands import (
     UpdateExhibitCommand,
 )
@@ -106,8 +107,8 @@ def search_exhibits(
         *ADMIN_ERRORS,
         ExhibitError.title_required,
         ExhibitError.invalid_schedule,
-        ExhibitError.hall_name_required,
-        ExhibitError.invalid_coordinates,
+        ExhibitHallError.name_required,
+        ExhibitHallError.invalid_coordinates,
         ExhibitError.domestic_mismatch,
         ExhibitError.unknown_keyword,
         ExhibitError.duplicate,
@@ -163,8 +164,8 @@ def get_managed_exhibit(
         ExhibitError.not_found,
         ExhibitError.title_required,
         ExhibitError.invalid_schedule,
-        ExhibitError.hall_name_required,
-        ExhibitError.invalid_coordinates,
+        ExhibitHallError.name_required,
+        ExhibitHallError.invalid_coordinates,
         ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,
         ExhibitError.domestic_mismatch,

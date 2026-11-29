@@ -3,7 +3,7 @@ from datetime import date
 from sqlalchemy import ColumnElement, Select, exists, or_, select
 
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.exhibit.exhibit_hall import DEFAULT_COUNTRY_CODE
+from arttrip.application.domain.exhibit_hall.exhibit_hall import DEFAULT_COUNTRY_CODE
 from arttrip.outbound.persistence.models import (
     country_alias_table,
     country_table,

@@ -1,7 +1,7 @@
 from decimal import Decimal
 from typing import Final
 
-from arttrip.application.domain.exhibit.exceptions import ExhibitError
+from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 
 DEFAULT_COUNTRY_CODE: Final = "KR"
 MAX_LATITUDE: Final = Decimal(90)
@@ -95,9 +95,9 @@ class ExhibitHall:
         longitude: Decimal,
     ) -> None:
         if not name.strip():
-            raise ExhibitError.hall_name_required()
+            raise ExhibitHallError.name_required()
         if abs(latitude) > MAX_LATITUDE or abs(longitude) > MAX_LONGITUDE:
-            raise ExhibitError.invalid_coordinates()
+            raise ExhibitHallError.invalid_coordinates()
         self.name = name.strip()
         self.country_code = country_code
         self.region = region.strip()

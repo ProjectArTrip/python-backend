@@ -9,8 +9,8 @@ from arttrip.application.domain.exhibit.exhibit_factory import (
     new_hall,
     revise_hall,
 )
-from arttrip.application.domain.exhibit.exhibit_hall import ExhibitHall
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
 from arttrip.application.port.input.exhibit.commands import (
@@ -118,7 +118,7 @@ class ImportExhibitsService(ImportExhibitsUseCase):
     ) -> list[Exhibit]:
         hall_names = {c.row.exhibit.hall_name.strip() for c in plan.candidates}
         halls: dict[str, ExhibitHall] = {}
-        for found_hall in uow.exhibits.find_halls_by_names(hall_names):
+        for found_hall in uow.exhibit_halls.find_halls_by_names(hall_names):
             halls.setdefault(found_hall.name, found_hall)
 
         exhibits: list[Exhibit] = []
