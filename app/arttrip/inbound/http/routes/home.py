@@ -80,6 +80,8 @@ def list_home_exhibit_halls(
                 latitude=float(exhibit_hall.latitude),
                 longitude=float(exhibit_hall.longitude),
                 ongoing_exhibit_count=exhibit_hall.ongoing_exhibit_count,
+                image_url=exhibit_hall.image_url,
+                hall_type=exhibit_hall.hall_type,
             )
             for exhibit_hall in exhibit_halls
         ]

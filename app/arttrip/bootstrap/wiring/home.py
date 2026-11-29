@@ -41,6 +41,7 @@ def build_list_home_exhibit_halls_use_case(
 ) -> ListHomeExhibitHallsUseCase:
     return ListHomeExhibitHallsService(
         uow=new_unit_of_work(request),
+        storage=request.app.state.image_storage,
         size=settings.home_screen.exhibit_hall_size,
     )
 

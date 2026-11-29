@@ -7,13 +7,15 @@ from arttrip.application.port.input.exhibit_hall.use_cases import (
     SearchExhibitHallsUseCase,
 )
 from arttrip.application.port.input.pagination import OffsetPage
+from arttrip.application.port.output.image_storage_port import ImageStoragePort
 from arttrip.application.port.output.unit_of_work import UnitOfWork
 from arttrip.application.util.service_date import to_service_date
 
 
 class SearchExhibitHallsService(SearchExhibitHallsUseCase):
-    def __init__(self, *, uow: UnitOfWork) -> None:
+    def __init__(self, *, uow: UnitOfWork, storage: ImageStoragePort) -> None:
         self._uow = uow
+        self._storage = storage
 
     def search_exhibit_halls(
         self, query: SearchExhibitHallsQuery
@@ -31,7 +33,8 @@ class SearchExhibitHallsService(SearchExhibitHallsUseCase):
             )
             return OffsetPage(
                 items=tuple(
-                    to_exhibit_hall_search_item(hall, count) for hall, count in rows
+                    to_exhibit_hall_search_item(hall, count, self._storage)
+                    for hall, count in rows
                 ),
                 page=query.page,
                 size=query.size,
@@ -40,7 +43,7 @@ class SearchExhibitHallsService(SearchExhibitHallsUseCase):
 
 
 def to_exhibit_hall_search_item(
-    hall: ExhibitHall, ongoing_exhibit_count: int
+    hall: ExhibitHall, ongoing_exhibit_count: int, storage: ImageStoragePort
 ) -> ExhibitHallSearchItem:
     hall_id = hall.id
     if hall_id is None:
@@ -52,4 +55,8 @@ def to_exhibit_hall_search_item(
         latitude=hall.latitude,
         longitude=hall.longitude,
         ongoing_exhibit_count=ongoing_exhibit_count,
+        image_url=(
+            storage.public_url(hall.image_key) if hall.image_key is not None else None
+        ),
+        hall_type=hall.hall_type,
     )
