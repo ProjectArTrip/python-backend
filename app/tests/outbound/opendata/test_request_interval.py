@@ -1,0 +1,71 @@
+import threading
+from itertools import pairwise
+
+import httpx
+import pytest
+from arttrip.outbound.opendata import culture_info_adapter
+from arttrip.outbound.opendata.culture_info_adapter import (
+    CultureInfoExhibitSourceAdapter,
+)
+
+INTERVAL_SECONDS = 0.25
+CALLER_COUNT = 8
+EMPTY_PAGE = (
+    b"<response><header><resultCode>00</resultCode></header>"
+    b"<body><totalCount>0</totalCount></body></response>"
+)
+
+
+class FakeClock:
+    def __init__(self) -> None:
+        self._now = 0.0
+        self._guard = threading.Lock()
+        self.last_reading_by_thread: dict[int, float] = {}
+
+    def monotonic(self) -> float:
+        with self._guard:
+            self.last_reading_by_thread[threading.get_ident()] = self._now
+            return self._now
+
+    def sleep(self, seconds: float) -> None:
+        with self._guard:
+            wake_at = self._now + seconds
+        threading.Event().wait(0.005)
+        with self._guard:
+            self._now = max(self._now, wake_at)
+
+
+class TestRequestInterval:
+    def test_concurrent_calls_keep_minimum_interval(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        clock = FakeClock()
+        monkeypatch.setattr(culture_info_adapter, "time", clock)
+        transport = httpx.MockTransport(
+            lambda request: httpx.Response(200, content=EMPTY_PAGE)
+        )
+        adapter = CultureInfoExhibitSourceAdapter(
+            http_client=httpx.Client(transport=transport),
+            base_url="https://opendata.test",
+            service_key="test-service-key",
+            excluded_areas=frozenset(),
+            min_request_interval_seconds=INTERVAL_SECONDS,
+        )
+        threads = [
+            threading.Thread(
+                target=adapter.fetch_page, kwargs={"page_no": 1, "size": 1}
+            )
+            for _ in range(CALLER_COUNT)
+        ]
+
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+
+        turn_times = sorted(clock.last_reading_by_thread.values())
+        assert len(turn_times) == CALLER_COUNT
+        assert all(
+            later - earlier >= INTERVAL_SECONDS
+            for earlier, later in pairwise(turn_times)
+        )
