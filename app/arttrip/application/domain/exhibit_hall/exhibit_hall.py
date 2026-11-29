@@ -2,6 +2,7 @@ from decimal import Decimal
 from typing import Final
 
 from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
+from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
 
 DEFAULT_COUNTRY_CODE: Final = "KR"
 MAX_LATITUDE: Final = Decimal(90)
@@ -23,6 +24,8 @@ class ExhibitHall:
         longitude: Decimal,
         opening_hours: str | None,
         closed_days: str | None,
+        image_key: str | None,
+        hall_type: ExhibitHallType | None,
     ) -> None:
         self._id = id_
         self.name = name
@@ -35,6 +38,8 @@ class ExhibitHall:
         self.longitude = longitude
         self.opening_hours = opening_hours
         self.closed_days = closed_days
+        self.image_key = image_key
+        self.hall_type = hall_type
 
     @property
     def id(self) -> int | None:
@@ -69,6 +74,8 @@ class ExhibitHall:
             longitude=longitude,
             opening_hours=opening_hours,
             closed_days=None,
+            image_key=None,
+            hall_type=None,
         )
         hall.revise(
             name=name,
