@@ -2,9 +2,9 @@ from datetime import date
 from typing import Sequence
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
-from arttrip.application.domain.exhibit.exhibit_hall import ExhibitHall
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
 

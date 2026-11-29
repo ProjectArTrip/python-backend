@@ -13,6 +13,9 @@ from arttrip.outbound.persistence.adapters.device_token_adapter import (
     DeviceTokenAdapter,
 )
 from arttrip.outbound.persistence.adapters.exhibit_adapter import ExhibitAdapter
+from arttrip.outbound.persistence.adapters.exhibit_hall_adapter import (
+    ExhibitHallAdapter,
+)
 from arttrip.outbound.persistence.adapters.favorite_adapter import FavoriteAdapter
 from arttrip.outbound.persistence.adapters.keyword_adapter import KeywordAdapter
 from arttrip.outbound.persistence.adapters.location_adapter import LocationAdapter
@@ -44,6 +47,7 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.locations = LocationAdapter(self._session)
         self.device_tokens = DeviceTokenAdapter(self._session)
         self.exhibits = ExhibitAdapter(self._session)
+        self.exhibit_halls = ExhibitHallAdapter(self._session)
         self.artist_applications = ArtistApplicationAdapter(self._session)
         self.notifications = NotificationAdapter(self._session)
         self.favorites = FavoriteAdapter(self._session)

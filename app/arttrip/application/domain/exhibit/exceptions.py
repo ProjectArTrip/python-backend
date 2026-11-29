@@ -36,19 +36,6 @@ class ExhibitError(DomainException):
         )
 
     @classmethod
-    def hall_name_required(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_HALL_NAME_REQUIRED", message="전시관 이름을 입력하세요."
-        )
-
-    @classmethod
-    def invalid_coordinates(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_HALL_COORDINATES_INVALID",
-            message="위도와 경도를 올바르게 입력하세요.",
-        )
-
-    @classmethod
     def unknown_keyword(cls) -> "ExhibitError":
         return cls(
             code="EXHIBIT_KEYWORD_UNKNOWN",

@@ -1,5 +1,5 @@
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
-from arttrip.application.domain.exhibit.exhibit_hall import DEFAULT_COUNTRY_CODE
+from arttrip.application.domain.exhibit_hall.exhibit_hall import DEFAULT_COUNTRY_CODE
 
 
 class Country:

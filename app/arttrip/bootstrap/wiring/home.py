@@ -2,19 +2,19 @@ from fastapi import Request
 
 from arttrip.application.domain.exhibit.home_services import (
     ListGenreExhibitsService,
-    ListHomeVenuesService,
+    ListHomeExhibitHallsService,
     ListTodayExhibitsService,
 )
 from arttrip.application.port.input.home.use_cases import (
     ListGenreExhibitsUseCase,
-    ListHomeVenuesUseCase,
+    ListHomeExhibitHallsUseCase,
     ListTodayExhibitsUseCase,
 )
 from arttrip.bootstrap.wiring.common import Overrides, new_unit_of_work
 from arttrip.common import settings
 from arttrip.inbound.http.dependencies.home import (
     provide_list_genre_exhibits_use_case,
-    provide_list_home_venues_use_case,
+    provide_list_home_exhibit_halls_use_case,
     provide_list_today_exhibits_use_case,
 )
 
@@ -36,14 +36,18 @@ def build_list_genre_exhibits_use_case(request: Request) -> ListGenreExhibitsUse
     )
 
 
-def build_list_home_venues_use_case(request: Request) -> ListHomeVenuesUseCase:
-    return ListHomeVenuesService(
+def build_list_home_exhibit_halls_use_case(
+    request: Request,
+) -> ListHomeExhibitHallsUseCase:
+    return ListHomeExhibitHallsService(
         uow=new_unit_of_work(request),
-        size=settings.home_screen.venue_size,
+        size=settings.home_screen.exhibit_hall_size,
     )
 
 
 def wire_home(overrides: Overrides) -> None:
     overrides[provide_list_today_exhibits_use_case] = build_list_today_exhibits_use_case
     overrides[provide_list_genre_exhibits_use_case] = build_list_genre_exhibits_use_case
-    overrides[provide_list_home_venues_use_case] = build_list_home_venues_use_case
+    overrides[provide_list_home_exhibit_halls_use_case] = (
+        build_list_home_exhibit_halls_use_case
+    )

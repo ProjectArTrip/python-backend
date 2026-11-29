@@ -8,6 +8,7 @@ from arttrip.application.port.output.artist_application_port import (
 from arttrip.application.port.output.banned_word_port import BannedWordPort
 from arttrip.application.port.output.curation_port import CurationPort
 from arttrip.application.port.output.device_token_port import DeviceTokenPort
+from arttrip.application.port.output.exhibit_hall_port import ExhibitHallPort
 from arttrip.application.port.output.exhibit_port import ExhibitPort
 from arttrip.application.port.output.favorite_port import FavoritePort
 from arttrip.application.port.output.keyword_port import KeywordPort
@@ -26,6 +27,7 @@ class UnitOfWork(ABC):
     locations: LocationPort
     device_tokens: DeviceTokenPort
     exhibits: ExhibitPort
+    exhibit_halls: ExhibitHallPort
     artist_applications: ArtistApplicationPort
     notifications: NotificationPort
     favorites: FavoritePort

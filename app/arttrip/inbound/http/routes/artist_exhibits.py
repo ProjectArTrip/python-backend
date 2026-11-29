@@ -1,6 +1,7 @@
 from fastapi import APIRouter, status
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
+from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 from arttrip.application.domain.user.exceptions import UserError
 from arttrip.application.port.input.exhibit.commands import (
     DeleteArtistExhibitCommand,
@@ -44,8 +45,8 @@ router = APIRouter()
         UserError.artist_role_required,
         ExhibitError.title_required,
         ExhibitError.invalid_schedule,
-        ExhibitError.hall_name_required,
-        ExhibitError.invalid_coordinates,
+        ExhibitHallError.name_required,
+        ExhibitHallError.invalid_coordinates,
         ExhibitError.domestic_mismatch,
         ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,
@@ -95,8 +96,8 @@ def list_artist_exhibits(
         ExhibitError.not_found,
         ExhibitError.title_required,
         ExhibitError.invalid_schedule,
-        ExhibitError.hall_name_required,
-        ExhibitError.invalid_coordinates,
+        ExhibitHallError.name_required,
+        ExhibitHallError.invalid_coordinates,
         ExhibitError.domestic_mismatch,
         ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,

@@ -3,11 +3,11 @@ from datetime import date
 from arttrip.application.domain.exhibit.country import Country
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.domain.exhibit.exhibit import Exhibit
-from arttrip.application.domain.exhibit.exhibit_hall import (
+from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
+from arttrip.application.domain.exhibit_hall.exhibit_hall import (
     DEFAULT_COUNTRY_CODE,
     ExhibitHall,
 )
-from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
 from arttrip.application.port.input.exhibit.commands import (

@@ -9,5 +9,5 @@ class HomeSettings(BaseSettings):
 
     today_size: int = Field(default=3, ge=1, le=20)
     genre_size: int = Field(default=3, ge=1, le=20)
-    venue_size: int = Field(default=3, ge=1, le=20)
+    exhibit_hall_size: int = Field(default=3, ge=1, le=20)
     curation_size: int = Field(default=3, ge=1, le=20)

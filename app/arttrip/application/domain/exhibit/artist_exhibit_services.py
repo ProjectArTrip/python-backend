@@ -64,7 +64,7 @@ class RegisterArtistExhibitService(RegisterArtistExhibitUseCase):
                 *find_keywords(uow, KeywordType.GENRE, exhibit_input.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, exhibit_input.style_names),
             ]
-            hall = uow.exhibits.find_hall_by_name(hall_name)
+            hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
                 hall = new_hall(exhibit_input, country_code=country.code)
             elif hall.id is not None and uow.exhibits.exists_same(
@@ -140,7 +140,7 @@ class UpdateArtistExhibitService(UpdateArtistExhibitUseCase):
                 *find_keywords(uow, KeywordType.GENRE, exhibit_input.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, exhibit_input.style_names),
             ]
-            hall = uow.exhibits.find_hall_by_name(hall_name)
+            hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
                 hall = new_hall(exhibit_input, country_code=country.code)
 

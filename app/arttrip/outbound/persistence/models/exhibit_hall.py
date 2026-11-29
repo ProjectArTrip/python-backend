@@ -9,7 +9,7 @@ from sqlalchemy import (
     Table,
 )
 
-from arttrip.application.domain.exhibit.exhibit_hall import ExhibitHall
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.outbound.persistence.registry import mapper_registry
 from arttrip.outbound.persistence.timestamps import (
     created_at_column,

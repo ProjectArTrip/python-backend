@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
-from arttrip.application.domain.exhibit.exhibit_hall import DEFAULT_COUNTRY_CODE
+from arttrip.application.domain.exhibit_hall.exhibit_hall import DEFAULT_COUNTRY_CODE
 
 
 @dataclass(frozen=True)

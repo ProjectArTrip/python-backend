@@ -8,4 +8,4 @@ class LogSettings(BaseSettings):
         env_file=".env", env_prefix="LOG_", extra="ignore"
     )
 
-    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "DEBUG"

@@ -6,11 +6,9 @@ from sqlalchemy import (
     ColumnElement,
     case,
     delete,
-    distinct,
     exists,
     func,
     literal,
-    or_,
     select,
     tuple_,
     update,
@@ -19,9 +17,6 @@ from sqlalchemy.orm import Session
 
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.exhibit.exhibit_hall import (
-    ExhibitHall,
-)
 from arttrip.application.domain.exhibit.exhibit_list_sort import (
     ExhibitListCursor,
     ExhibitListSort,
@@ -224,24 +219,6 @@ class ExhibitAdapter(ExhibitPort):
         with translate_integrity_errors():
             self._session.flush()
 
-    def find_hall_by_name(self, name: str) -> ExhibitHall | None:
-        statement = (
-            select(ExhibitHall)
-            .where(exhibit_hall_table.c.name == name)
-            .order_by(exhibit_hall_table.c.id)
-        )
-        return self._session.scalars(statement).first()
-
-    def find_halls_by_names(self, names: Collection[str]) -> list[ExhibitHall]:
-        if not names:
-            return []
-        statement = (
-            select(ExhibitHall)
-            .where(exhibit_hall_table.c.name.in_(names))
-            .order_by(exhibit_hall_table.c.id)
-        )
-        return list(self._session.scalars(statement).all())
-
     def add_all(self, exhibits: Sequence[Exhibit]) -> None:
         self._session.add_all(exhibits)
         with translate_integrity_errors():
@@ -277,36 +254,6 @@ class ExhibitAdapter(ExhibitPort):
                 conditions, exhibit_table.c.random_key < pivot, limit - len(picked)
             )
         return picked
-
-    def list_halls_with_ongoing(
-        self, *, today: date, keyword: str | None, offset: int, limit: int
-    ) -> list[tuple[ExhibitHall, int]]:
-        ongoing_count = func.count(exhibit_table.c.id).label("ongoing_count")
-        statement = (
-            select(ExhibitHall, ongoing_count)
-            .join(
-                exhibit_table,
-                exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
-            )
-            .where(*_ongoing_hall_conditions(today, keyword))
-            .group_by(exhibit_hall_table.c.id)
-            .order_by(ongoing_count.desc(), exhibit_hall_table.c.id.asc())
-            .offset(offset)
-            .limit(limit)
-        )
-        return [(hall, count) for hall, count in self._session.execute(statement)]
-
-    def count_halls_with_ongoing(self, *, today: date, keyword: str | None) -> int:
-        statement = (
-            select(func.count(distinct(exhibit_hall_table.c.id)))
-            .select_from(exhibit_hall_table)
-            .join(
-                exhibit_table,
-                exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
-            )
-            .where(*_ongoing_hall_conditions(today, keyword))
-        )
-        return self._session.scalar(statement) or 0
 
     def _fetch_ordered_by_random_key(
         self,
@@ -373,19 +320,3 @@ def _list_sort_key(sort: ExhibitListSort) -> ColumnElement[Any]:
     if sort is ExhibitListSort.ENDING_SOON:
         return func.coalesce(exhibit_table.c.end_date, date.max)
     return exhibit_table.c.id
-
-
-def _ongoing_hall_conditions(
-    today: date, keyword: str | None
-) -> list[ColumnElement[bool]]:
-    conditions = build_exhibit_conditions(
-        ExhibitFilter(period_start=today, period_end=today)
-    )
-    if keyword is not None:
-        conditions.append(
-            or_(
-                exhibit_hall_table.c.name.icontains(keyword, autoescape=True),
-                exhibit_hall_table.c.region.icontains(keyword, autoescape=True),
-            )
-        )
-    return conditions

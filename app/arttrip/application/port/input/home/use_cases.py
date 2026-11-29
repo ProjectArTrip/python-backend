@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
 
 from arttrip.application.port.input.exhibit.results import ExhibitSummary
+from arttrip.application.port.input.exhibit_hall.results import ExhibitHallSearchItem
 from arttrip.application.port.input.home.queries import (
     ListGenreExhibitsQuery,
     ListTodayExhibitsQuery,
 )
-from arttrip.application.port.input.venue.results import VenueSummary
 
 
 class ListTodayExhibitsUseCase(ABC):
@@ -24,7 +24,7 @@ class ListGenreExhibitsUseCase(ABC):
         pass
 
 
-class ListHomeVenuesUseCase(ABC):
+class ListHomeExhibitHallsUseCase(ABC):
     @abstractmethod
-    def list_home_venues(self) -> tuple[VenueSummary, ...]:
+    def list_home_exhibit_halls(self) -> tuple[ExhibitHallSearchItem, ...]:
         pass
