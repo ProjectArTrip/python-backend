@@ -6,9 +6,11 @@ from sqlalchemy import (
     ColumnElement,
     case,
     delete,
+    distinct,
     exists,
     func,
     literal,
+    or_,
     select,
     tuple_,
     update,
@@ -277,11 +279,8 @@ class ExhibitAdapter(ExhibitPort):
         return picked
 
     def list_halls_with_ongoing(
-        self, *, today: date, limit: int
+        self, *, today: date, keyword: str | None, offset: int, limit: int
     ) -> list[tuple[ExhibitHall, int]]:
-        ongoing = build_exhibit_conditions(
-            ExhibitFilter(period_start=today, period_end=today)
-        )
         ongoing_count = func.count(exhibit_table.c.id).label("ongoing_count")
         statement = (
             select(ExhibitHall, ongoing_count)
@@ -289,12 +288,25 @@ class ExhibitAdapter(ExhibitPort):
                 exhibit_table,
                 exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
             )
-            .where(*ongoing)
+            .where(*_ongoing_hall_conditions(today, keyword))
             .group_by(exhibit_hall_table.c.id)
             .order_by(ongoing_count.desc(), exhibit_hall_table.c.id.asc())
+            .offset(offset)
             .limit(limit)
         )
         return [(hall, count) for hall, count in self._session.execute(statement)]
+
+    def count_halls_with_ongoing(self, *, today: date, keyword: str | None) -> int:
+        statement = (
+            select(func.count(distinct(exhibit_hall_table.c.id)))
+            .select_from(exhibit_hall_table)
+            .join(
+                exhibit_table,
+                exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
+            )
+            .where(*_ongoing_hall_conditions(today, keyword))
+        )
+        return self._session.scalar(statement) or 0
 
     def _fetch_ordered_by_random_key(
         self,
@@ -361,3 +373,19 @@ def _list_sort_key(sort: ExhibitListSort) -> ColumnElement[Any]:
     if sort is ExhibitListSort.ENDING_SOON:
         return func.coalesce(exhibit_table.c.end_date, date.max)
     return exhibit_table.c.id
+
+
+def _ongoing_hall_conditions(
+    today: date, keyword: str | None
+) -> list[ColumnElement[bool]]:
+    conditions = build_exhibit_conditions(
+        ExhibitFilter(period_start=today, period_end=today)
+    )
+    if keyword is not None:
+        conditions.append(
+            or_(
+                exhibit_hall_table.c.name.icontains(keyword, autoescape=True),
+                exhibit_hall_table.c.region.icontains(keyword, autoescape=True),
+            )
+        )
+    return conditions
