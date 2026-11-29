@@ -21,6 +21,7 @@ from arttrip.application.port.input.home.use_cases import (
     ListHomeExhibitHallsUseCase,
     ListTodayExhibitsUseCase,
 )
+from arttrip.application.port.output.image_storage_port import ImageStoragePort
 from arttrip.application.port.output.today_exhibit_cache_port import (
     TodayExhibitCachePort,
 )
@@ -97,8 +98,11 @@ class ListGenreExhibitsService(ListGenreExhibitsUseCase):
 
 
 class ListHomeExhibitHallsService(ListHomeExhibitHallsUseCase):
-    def __init__(self, *, uow: UnitOfWork, size: int) -> None:
+    def __init__(
+        self, *, uow: UnitOfWork, storage: ImageStoragePort, size: int
+    ) -> None:
         self._uow = uow
+        self._storage = storage
         self._size = size
 
     def list_home_exhibit_halls(self) -> tuple[ExhibitHallSearchItem, ...]:
@@ -108,7 +112,8 @@ class ListHomeExhibitHallsService(ListHomeExhibitHallsUseCase):
                 today=today, keyword=None, offset=0, limit=self._size
             )
             return tuple(
-                to_exhibit_hall_search_item(hall, count) for hall, count in rows
+                to_exhibit_hall_search_item(hall, count, self._storage)
+                for hall, count in rows
             )
 
 

@@ -1,5 +1,6 @@
 from pydantic import Field
 
+from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
 from arttrip.inbound.http.schemas.base import ApiModel
 from arttrip.inbound.http.schemas.exhibits import ExhibitSummaryResponse
 
@@ -19,6 +20,8 @@ class HomeExhibitHallResponse(ApiModel):
     latitude: float
     longitude: float
     ongoing_exhibit_count: int
+    image_url: str | None
+    hall_type: ExhibitHallType | None
 
 
 class HomeExhibitHallListResponse(ApiModel):

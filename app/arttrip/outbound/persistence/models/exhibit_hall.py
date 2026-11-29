@@ -1,13 +1,13 @@
 from sqlalchemy import (
     CheckConstraint,
     Column,
+    Enum,
     Identity,
     Index,
     Integer,
     Numeric,
     String,
     Table,
-    Enum,
 )
 
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
