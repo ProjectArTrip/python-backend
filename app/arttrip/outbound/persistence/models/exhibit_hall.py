@@ -7,14 +7,17 @@ from sqlalchemy import (
     Numeric,
     String,
     Table,
+    Enum,
 )
 
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
+from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
 from arttrip.outbound.persistence.registry import mapper_registry
 from arttrip.outbound.persistence.timestamps import (
     created_at_column,
     updated_at_column,
 )
+from arttrip.outbound.persistence.types import list_enum_values
 
 exhibit_hall_table = Table(
     "exhibit_hall",
@@ -30,6 +33,20 @@ exhibit_hall_table = Table(
     Column("longitude", Numeric(10, 7), nullable=False),
     Column("opening_hours", String(500), nullable=True),
     Column("closed_days", String(255), nullable=True),
+    Column("image_key", String(512), nullable=True),
+    Column(
+        "hall_type",
+        Enum(
+            ExhibitHallType,
+            name="hall_type",
+            native_enum=False,
+            length=50,
+            create_constraint=True,
+            validate_strings=True,
+            values_callable=list_enum_values,
+        ),
+        nullable=True,
+    ),
     created_at_column(nullable=True),
     updated_at_column(nullable=True),
     CheckConstraint("latitude BETWEEN -90 AND 90", name="latitude"),

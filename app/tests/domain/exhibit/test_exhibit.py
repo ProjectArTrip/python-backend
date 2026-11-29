@@ -28,6 +28,8 @@ def exhibit_between(start_date: date | None, end_date: date | None) -> Exhibit:
         longitude=Decimal("2.3266"),
         opening_hours=None,
         closed_days=None,
+        image_key=None,
+        hall_type=None,
     )
     return Exhibit(
         id_=1,
