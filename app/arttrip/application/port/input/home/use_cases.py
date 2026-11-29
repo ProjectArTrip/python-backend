@@ -5,7 +5,7 @@ from arttrip.application.port.input.home.queries import (
     ListGenreExhibitsQuery,
     ListTodayExhibitsQuery,
 )
-from arttrip.application.port.input.home.results import HomeVenue
+from arttrip.application.port.input.venue.results import VenueSummary
 
 
 class ListTodayExhibitsUseCase(ABC):
@@ -26,5 +26,5 @@ class ListGenreExhibitsUseCase(ABC):
 
 class ListHomeVenuesUseCase(ABC):
     @abstractmethod
-    def list_home_venues(self) -> tuple[HomeVenue, ...]:
+    def list_home_venues(self) -> tuple[VenueSummary, ...]:
         pass

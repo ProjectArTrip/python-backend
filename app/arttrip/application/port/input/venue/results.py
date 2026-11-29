@@ -3,7 +3,7 @@ from decimal import Decimal
 
 
 @dataclass(frozen=True)
-class HomeVenue:
+class VenueSummary:
     venue_id: int
     name: str
     region: str

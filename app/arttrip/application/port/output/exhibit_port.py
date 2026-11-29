@@ -47,8 +47,12 @@ class ExhibitPort(ABC):
 
     @abstractmethod
     def list_halls_with_ongoing(
-        self, *, today: date, limit: int
+        self, *, today: date, keyword: str | None, offset: int, limit: int
     ) -> list[tuple[ExhibitHall, int]]:
+        pass
+
+    @abstractmethod
+    def count_halls_with_ongoing(self, *, today: date, keyword: str | None) -> int:
         pass
 
     @abstractmethod
