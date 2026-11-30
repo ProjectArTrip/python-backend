@@ -1,4 +1,6 @@
 import logging
+import threading
+import time
 from datetime import datetime
 from html import unescape
 from typing import Final
@@ -50,11 +52,15 @@ class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
         base_url: str,
         service_key: str,
         excluded_areas: frozenset[str],
+        min_request_interval_seconds: float,
     ) -> None:
         self._http_client = http_client
         self._base_url = base_url
         self._service_key = service_key
         self._excluded_areas = excluded_areas
+        self._min_request_interval_seconds = min_request_interval_seconds
+        self._throttle_lock = threading.Lock()
+        self._last_request_at: float | None = None
 
     def fetch_page(self, *, page_no: int, size: int) -> SourcedExhibitPage:
         body = self._get(
@@ -72,7 +78,17 @@ class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
             items=tuple(items), total_count=_to_int(body.findtext("totalCount"))
         )
 
+    def _wait_for_turn(self) -> None:
+        with self._throttle_lock:
+            if self._last_request_at is not None:
+                elapsed = time.monotonic() - self._last_request_at
+                remaining = self._min_request_interval_seconds - elapsed
+                if remaining > 0:
+                    time.sleep(remaining)
+            self._last_request_at = time.monotonic()
+
     def _get(self, path: str, params: dict[str, str | int]) -> Element:
+        self._wait_for_turn()
         try:
             response = self._http_client.get(
                 f"{self._base_url}{path}",

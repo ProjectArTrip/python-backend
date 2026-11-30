@@ -15,6 +15,7 @@ def adapter_returning(body: bytes) -> CultureInfoExhibitSourceAdapter:
         base_url="https://opendata.test",
         service_key=SERVICE_KEY,
         excluded_areas=frozenset(),
+        min_request_interval_seconds=0,
     )
 
 
