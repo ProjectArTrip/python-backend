@@ -152,6 +152,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         service_key=settings.opendata.service_key.get_secret_value(),
         excluded_areas=frozenset(settings.opendata.excluded_areas),
         min_request_interval_seconds=settings.opendata.min_request_interval_seconds,
+        max_throttle_wait_seconds=settings.opendata.max_throttle_wait_seconds,
     )
 
     yield
