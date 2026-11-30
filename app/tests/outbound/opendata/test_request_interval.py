@@ -3,6 +3,7 @@ from itertools import pairwise
 
 import httpx
 import pytest
+from arttrip.application.util.exception import DomainException
 from arttrip.outbound.opendata import culture_info_adapter
 from arttrip.outbound.opendata.culture_info_adapter import (
     CultureInfoExhibitSourceAdapter,
@@ -85,3 +86,29 @@ class TestRequestInterval:
             later - earlier >= INTERVAL_SECONDS
             for earlier, later in pairwise(turn_times)
         )
+
+    def test_잠금_대기가_상한을_넘으면_요청을_보내지_않고_실패한다(self) -> None:
+        # given
+        requests: list[httpx.Request] = []
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            requests.append(request)
+            return httpx.Response(200, content=EMPTY_PAGE)
+
+        adapter = CultureInfoExhibitSourceAdapter(
+            http_client=httpx.Client(transport=httpx.MockTransport(respond)),
+            base_url="https://opendata.test",
+            service_key="test-service-key",
+            excluded_areas=frozenset(),
+            min_request_interval_seconds=0,
+            max_throttle_wait_seconds=0.01,
+        )
+        adapter._throttle_lock.acquire()
+
+        # when
+        with pytest.raises(DomainException) as exc_info:
+            adapter.fetch_page(page_no=1, size=1)
+
+        # then
+        assert exc_info.value.code == "EXHIBIT_SOURCE_UNAVAILABLE"
+        assert requests == []
