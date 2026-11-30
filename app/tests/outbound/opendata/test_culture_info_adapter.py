@@ -16,6 +16,7 @@ def adapter_returning(body: bytes) -> CultureInfoExhibitSourceAdapter:
         service_key=SERVICE_KEY,
         excluded_areas=frozenset(),
         min_request_interval_seconds=0,
+        max_throttle_wait_seconds=1,
     )
 
 

@@ -11,6 +11,7 @@ from arttrip.outbound.opendata.culture_info_adapter import (
 INTERVAL_SECONDS = 0.25
 CALLER_COUNT = 8
 JOIN_TIMEOUT_SECONDS = 5
+MAX_THROTTLE_WAIT_SECONDS = 5
 EMPTY_PAGE = (
     b"<response><header><resultCode>00</resultCode></header>"
     b"<body><totalCount>0</totalCount></body></response>"
@@ -54,6 +55,7 @@ class TestRequestInterval:
             service_key="test-service-key",
             excluded_areas=frozenset(),
             min_request_interval_seconds=INTERVAL_SECONDS,
+            max_throttle_wait_seconds=MAX_THROTTLE_WAIT_SECONDS,
         )
 
         errors: list[BaseException] = []
