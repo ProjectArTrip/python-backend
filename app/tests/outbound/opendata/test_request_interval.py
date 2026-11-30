@@ -10,6 +10,7 @@ from arttrip.outbound.opendata.culture_info_adapter import (
 
 INTERVAL_SECONDS = 0.25
 CALLER_COUNT = 8
+JOIN_TIMEOUT_SECONDS = 5
 EMPTY_PAGE = (
     b"<response><header><resultCode>00</resultCode></header>"
     b"<body><totalCount>0</totalCount></body></response>"
@@ -39,8 +40,11 @@ class TestRequestInterval:
     def test_concurrent_calls_keep_minimum_interval(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+
+        # given
         clock = FakeClock()
         monkeypatch.setattr(culture_info_adapter, "time", clock)
+
         transport = httpx.MockTransport(
             lambda request: httpx.Response(200, content=EMPTY_PAGE)
         )
@@ -53,19 +57,25 @@ class TestRequestInterval:
         )
 
         errors: list[BaseException] = []
+
         def call() -> None:
             try:
                 adapter.fetch_page(page_no=1, size=1)
             except BaseException as error:
                 errors.append(error)
 
-        threads = [threading.Thread(target=call) for _ in range(CALLER_COUNT)]
+        threads = [
+            threading.Thread(target=call, daemon=True) for _ in range(CALLER_COUNT)
+        ]
 
+        # when
         for thread in threads:
             thread.start()
         for thread in threads:
-            thread.join()
+            thread.join(timeout=JOIN_TIMEOUT_SECONDS)
 
+        # then
+        assert not any(thread.is_alive() for thread in threads)
         assert errors == []
         turn_times = sorted(clock.last_reading_by_thread.values())
         assert len(turn_times) == CALLER_COUNT
