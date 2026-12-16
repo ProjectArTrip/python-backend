@@ -9,6 +9,7 @@ from arttrip.application.port.input.exhibit.commands import (
     UpdateArtistExhibitCommand,
 )
 from arttrip.application.port.input.exhibit.queries import ListArtistExhibitsQuery
+from arttrip.application.port.input.pagination import PageRequest
 from arttrip.inbound.http.dependencies.auth import CurrentUserDep
 from arttrip.inbound.http.dependencies.exhibit import (
     DeleteArtistExhibitUseCaseDep,
@@ -79,7 +80,9 @@ def list_artist_exhibits(
     size: PageSizeParam = DEFAULT_PAGE_SIZE,
 ) -> PageResponse[AdminExhibitListItemResponse]:
     result = use_case.list_artist_exhibits(
-        ListArtistExhibitsQuery(artist_id=current_user.user_id, page=page, size=size)
+        ListArtistExhibitsQuery(
+            artist_id=current_user.user_id, page=PageRequest(page=page, size=size)
+        )
     )
     return PageResponse[AdminExhibitListItemResponse].of(
         result,

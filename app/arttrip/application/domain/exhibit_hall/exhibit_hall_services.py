@@ -28,16 +28,16 @@ class SearchExhibitHallsService(SearchExhibitHallsUseCase):
             rows = uow.exhibit_halls.list_halls_with_ongoing(
                 today=today,
                 keyword=query.keyword,
-                offset=query.page * query.size,
-                limit=query.size,
+                offset=query.page.offset,
+                limit=query.page.size,
             )
             return OffsetPage(
                 items=tuple(
                     to_exhibit_hall_search_item(hall, count, self._storage)
                     for hall, count in rows
                 ),
-                page=query.page,
-                size=query.size,
+                page=query.page.page,
+                size=query.page.size,
                 total_elements=total,
             )
 

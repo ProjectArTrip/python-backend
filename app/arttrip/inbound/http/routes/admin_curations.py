@@ -8,6 +8,7 @@ from arttrip.application.port.input.curation.commands import (
     UpdateCurationCommand,
 )
 from arttrip.application.port.input.curation.queries import SearchCurationsQuery
+from arttrip.application.port.input.pagination import PageRequest
 from arttrip.inbound.http.dependencies.curation import (
     CreateCurationUseCaseDep,
     DeleteCurationUseCaseDep,
@@ -51,7 +52,9 @@ def search_curations(
     search_text = keyword.strip() if keyword is not None else ""
     result = use_case.search_curations(
         SearchCurationsQuery(
-            keyword=search_text or None, active=active, page=page, size=size
+            keyword=search_text or None,
+            active=active,
+            page=PageRequest(page=page, size=size),
         )
     )
     return PageResponse[AdminCurationListItemResponse].of(

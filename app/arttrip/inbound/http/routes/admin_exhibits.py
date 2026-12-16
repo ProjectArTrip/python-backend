@@ -15,6 +15,7 @@ from arttrip.application.port.input.exhibit.commands import (
 )
 from arttrip.application.port.input.exhibit.queries import SearchExhibitsQuery
 from arttrip.application.port.input.exhibit.results import ExhibitSearchItem
+from arttrip.application.port.input.pagination import PageRequest
 from arttrip.inbound.http.dependencies.exhibit import (
     CreateExhibitUseCaseDep,
     DeleteExhibitUseCaseDep,
@@ -77,8 +78,7 @@ def search_exhibits(
             country_name=params.country or None,
             sort=_SORT_FIELDS[params.sort],
             direction=params.direction,
-            page=params.page,
-            size=params.size,
+            page=PageRequest(page=params.page, size=params.size),
         )
     )
     return PageResponse[AdminExhibitListItemResponse].of(

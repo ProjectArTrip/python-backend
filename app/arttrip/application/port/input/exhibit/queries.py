@@ -9,6 +9,7 @@ from arttrip.application.domain.exhibit.exhibit_search import (
     ExhibitSearch,
     ExhibitSortField,
 )
+from arttrip.application.port.input.pagination import PageRequest
 from arttrip.application.util.sort_direction import SortDirection
 
 
@@ -38,12 +39,10 @@ class SearchExhibitsQuery:
     country_name: str | None
     sort: ExhibitSortField
     direction: SortDirection
-    page: int
-    size: int
+    page: PageRequest
 
 
 @dataclass(frozen=True)
 class ListArtistExhibitsQuery:
     artist_id: int
-    page: int
-    size: int
+    page: PageRequest

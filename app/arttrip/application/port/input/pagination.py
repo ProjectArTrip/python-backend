@@ -12,6 +12,16 @@ class CursorPage[T]:
 
 
 @dataclass(frozen=True)
+class PageRequest:
+    page: int
+    size: int
+
+    @property
+    def offset(self) -> int:
+        return self.page * self.size
+
+
+@dataclass(frozen=True)
 class OffsetPage[T]:
     items: tuple[T, ...]
     page: int

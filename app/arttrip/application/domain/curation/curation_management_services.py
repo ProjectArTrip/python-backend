@@ -40,8 +40,8 @@ class SearchCurationsService(SearchCurationsUseCase):
             rows = uow.curations.search_page(
                 keyword=query.keyword,
                 active=query.active,
-                offset=query.page * query.size,
-                limit=query.size,
+                offset=query.page.offset,
+                limit=query.page.size,
             )
             items = tuple(
                 CurationSearchItem(
@@ -57,7 +57,10 @@ class SearchCurationsService(SearchCurationsUseCase):
                 if row.curation.id is not None
             )
             return OffsetPage(
-                items=items, page=query.page, size=query.size, total_elements=total
+                items=items,
+                page=query.page.page,
+                size=query.page.size,
+                total_elements=total,
             )
 
 
