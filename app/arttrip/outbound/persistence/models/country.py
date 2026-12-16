@@ -28,9 +28,10 @@ country_table = Table(
     UniqueConstraint("code"),
     UniqueConstraint("name"),
     UniqueConstraint("display_order"),
-    CheckConstraint("code ~ '^[A-Z]{2}$'", name="code_format"),
-    CheckConstraint("display_order >= 0", name="display_order"),
 )
+
+CheckConstraint(country_table.c.code.regexp_match("^[A-Z]{2}$"), name="code_format")
+CheckConstraint(country_table.c.display_order >= 0, name="display_order")
 
 country_alias_table = Table(
     "country_alias",

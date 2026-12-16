@@ -29,8 +29,9 @@ review_image_table = Table(
     UniqueConstraint(
         "review_id", "display_order", deferrable=True, initially="DEFERRED"
     ),
-    CheckConstraint("display_order >= 1", name="display_order"),
 )
+
+CheckConstraint(review_image_table.c.display_order >= 1, name="display_order")
 
 
 def map_review_image_table() -> None:

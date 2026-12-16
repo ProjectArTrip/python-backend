@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Table,
     UniqueConstraint,
+    or_,
 )
 from sqlalchemy.orm import relationship
 
@@ -62,13 +63,25 @@ curation_table = Table(
     Column("visible_to", Date, nullable=False),
     created_at_column(nullable=False),
     updated_at_column(nullable=True),
-    CheckConstraint("visible_from <= visible_to", name="visible_period"),
-    CheckConstraint(
-        "display_count IS NULL OR display_count >= 0", name="display_count"
+)
+
+CheckConstraint(
+    curation_table.c.visible_from <= curation_table.c.visible_to,
+    name="visible_period",
+)
+CheckConstraint(
+    or_(
+        curation_table.c.display_count.is_(None),
+        curation_table.c.display_count >= 0,
     ),
-    CheckConstraint(
-        "updated_at IS NULL OR created_at <= updated_at", name="audit_time"
+    name="display_count",
+)
+CheckConstraint(
+    or_(
+        curation_table.c.updated_at.is_(None),
+        curation_table.c.created_at <= curation_table.c.updated_at,
     ),
+    name="audit_time",
 )
 
 curation_exhibit_table: Table = Table(
@@ -84,8 +97,9 @@ curation_exhibit_table: Table = Table(
     UniqueConstraint(
         "curation_id", "display_order", deferrable=True, initially="DEFERRED"
     ),
-    CheckConstraint("display_order >= 0", name="display_order"),
 )
+
+CheckConstraint(curation_exhibit_table.c.display_order >= 0, name="display_order")
 
 Index(None, curation_exhibit_table.c.exhibit_id)
 

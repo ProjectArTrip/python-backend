@@ -7,6 +7,7 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    func,
 )
 from sqlalchemy.orm import relationship
 
@@ -57,9 +58,11 @@ users_table = Table(
     ),
     updated_at_column(nullable=False),
     created_at_column(nullable=False),
-    CheckConstraint(
-        "btrim(profile_image_key) <> ''", name="profile_image_key_not_blank"
-    ),
+)
+
+CheckConstraint(
+    func.btrim(users_table.c.profile_image_key) != "",
+    name="profile_image_key_not_blank",
 )
 
 
