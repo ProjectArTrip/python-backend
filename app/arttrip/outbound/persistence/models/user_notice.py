@@ -9,6 +9,8 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    and_,
+    or_,
     text,
 )
 
@@ -48,11 +50,20 @@ user_notice_table = Table(
     Column("reference_id", Integer, nullable=True),
     created_at_column(nullable=False),
     updated_at_column(nullable=True),
-    CheckConstraint(
-        "(is_read = false AND read_at IS NULL)"
-        " OR (is_read = true AND read_at IS NOT NULL)",
-        name="read_state",
+)
+
+CheckConstraint(
+    or_(
+        and_(
+            user_notice_table.c.is_read.is_(False),
+            user_notice_table.c.read_at.is_(None),
+        ),
+        and_(
+            user_notice_table.c.is_read.is_(True),
+            user_notice_table.c.read_at.is_not(None),
+        ),
     ),
+    name="read_state",
 )
 
 Index(None, user_notice_table.c.user_id, user_notice_table.c.created_at.desc())

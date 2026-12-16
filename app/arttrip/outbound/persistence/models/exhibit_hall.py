@@ -49,10 +49,14 @@ exhibit_hall_table = Table(
     ),
     created_at_column(nullable=True),
     updated_at_column(nullable=True),
-    CheckConstraint("latitude BETWEEN -90 AND 90", name="latitude"),
-    CheckConstraint("longitude BETWEEN -180 AND 180", name="longitude"),
-    CheckConstraint("country_code ~ '^[A-Z]{2}$'", name="country_code_format"),
     Index(None, "country_code", "region"),
+)
+
+CheckConstraint(exhibit_hall_table.c.latitude.between(-90, 90), name="latitude")
+CheckConstraint(exhibit_hall_table.c.longitude.between(-180, 180), name="longitude")
+CheckConstraint(
+    exhibit_hall_table.c.country_code.regexp_match("^[A-Z]{2}$"),
+    name="country_code_format",
 )
 
 

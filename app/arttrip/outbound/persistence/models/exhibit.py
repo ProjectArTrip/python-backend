@@ -12,6 +12,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    or_,
 )
 from sqlalchemy.dialects.postgresql import DOUBLE_PRECISION
 from sqlalchemy.orm import relationship
@@ -59,15 +60,20 @@ exhibit_table = Table(
     Column("owner_user_id", Integer, ForeignKey("users.id"), nullable=True),
     updated_at_column(nullable=True),
     created_at_column(nullable=True),
-    CheckConstraint(
-        "start_date IS NULL OR end_date IS NULL OR start_date <= end_date",
-        name="date_range",
-    ),
     Index(None, "exhibit_hall_id"),
     Index(None, "owner_user_id"),
     UniqueConstraint(
         "exhibit_hall_id", "title", "start_date", postgresql_nulls_not_distinct=True
     ),
+)
+
+CheckConstraint(
+    or_(
+        exhibit_table.c.start_date.is_(None),
+        exhibit_table.c.end_date.is_(None),
+        exhibit_table.c.start_date <= exhibit_table.c.end_date,
+    ),
+    name="date_range",
 )
 
 exhibit_keyword_table = Table(

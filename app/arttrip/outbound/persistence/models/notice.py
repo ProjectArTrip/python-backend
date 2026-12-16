@@ -6,6 +6,7 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    or_,
 )
 
 from arttrip.outbound.persistence.registry import mapper_registry
@@ -24,8 +25,13 @@ notice_table = Table(
     Column("role", String(50), nullable=False),
     created_at_column(nullable=True),
     updated_at_column(nullable=True),
-    CheckConstraint(
-        "updated_at IS NULL OR created_at IS NULL OR created_at <= updated_at",
-        name="audit_time",
+)
+
+CheckConstraint(
+    or_(
+        notice_table.c.updated_at.is_(None),
+        notice_table.c.created_at.is_(None),
+        notice_table.c.created_at <= notice_table.c.updated_at,
     ),
+    name="audit_time",
 )

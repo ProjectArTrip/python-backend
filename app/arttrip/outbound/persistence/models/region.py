@@ -26,8 +26,9 @@ region_table = Table(
     updated_at_column(nullable=False),
     UniqueConstraint("name"),
     UniqueConstraint("display_order"),
-    CheckConstraint("display_order >= 0", name="display_order"),
 )
+
+CheckConstraint(region_table.c.display_order >= 0, name="display_order")
 
 
 def map_region_table() -> None:

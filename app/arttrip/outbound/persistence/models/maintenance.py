@@ -30,8 +30,16 @@ maintenance_table = Table(
     Column("end_at", TIMESTAMPTZ, nullable=False),
     created_at_column(nullable=False),
     updated_at_column(nullable=False),
-    CheckConstraint("start_at < end_at", name="period"),
-    CheckConstraint("refresh_after_seconds >= 0", name="refresh_after_seconds"),
-    CheckConstraint("version >= 0", name="version"),
-    CheckConstraint("created_at <= updated_at", name="audit_time"),
+)
+
+CheckConstraint(
+    maintenance_table.c.start_at < maintenance_table.c.end_at, name="period"
+)
+CheckConstraint(
+    maintenance_table.c.refresh_after_seconds >= 0, name="refresh_after_seconds"
+)
+CheckConstraint(maintenance_table.c.version >= 0, name="version")
+CheckConstraint(
+    maintenance_table.c.created_at <= maintenance_table.c.updated_at,
+    name="audit_time",
 )
