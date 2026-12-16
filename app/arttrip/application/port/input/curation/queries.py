@@ -22,4 +22,4 @@ class PickCurationQuery:
 class SearchCurationsQuery:
     keyword: str | None
     active: bool | None
-    page: PageRequest
+    paging: PageRequest

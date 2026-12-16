@@ -81,7 +81,7 @@ def list_artist_exhibits(
 ) -> PageResponse[AdminExhibitListItemResponse]:
     result = use_case.list_artist_exhibits(
         ListArtistExhibitsQuery(
-            artist_id=current_user.user_id, page=PageRequest(page=page, size=size)
+            artist_id=current_user.user_id, paging=PageRequest(page=page, size=size)
         )
     )
     return PageResponse[AdminExhibitListItemResponse].of(

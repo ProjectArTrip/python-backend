@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Path
+from fastapi import APIRouter, Path, Query
 
 from arttrip.application.domain.curation.exceptions import CurationError
 from arttrip.application.port.input.curation.commands import (
@@ -17,17 +17,12 @@ from arttrip.inbound.http.dependencies.curation import (
     UpdateCurationUseCaseDep,
 )
 from arttrip.inbound.http.openapi import ADMIN_ERRORS, error_responses
-from arttrip.inbound.http.pagination import (
-    DEFAULT_PAGE_SIZE,
-    AdminPageSizeParam,
-    PageIndexParam,
-)
-from arttrip.inbound.http.query_params import SearchTextParam
 from arttrip.inbound.http.schemas.admin_curations import (
     AdminCurationCreatedResponse,
     AdminCurationDetailResponse,
     AdminCurationExhibitResponse,
     AdminCurationListItemResponse,
+    AdminCurationSearchParams,
     CurationFormRequest,
 )
 from arttrip.inbound.http.schemas.base import PageResponse
@@ -44,17 +39,14 @@ CurationIdParam = Annotated[int, Path(gt=0)]
 )
 def search_curations(
     use_case: SearchCurationsUseCaseDep,
-    page: PageIndexParam = 0,
-    size: AdminPageSizeParam = DEFAULT_PAGE_SIZE,
-    keyword: SearchTextParam = None,
-    active: bool | None = None,
+    params: Annotated[AdminCurationSearchParams, Query()],
 ) -> PageResponse[AdminCurationListItemResponse]:
-    search_text = keyword.strip() if keyword is not None else ""
+    search_text = params.keyword.strip() if params.keyword is not None else ""
     result = use_case.search_curations(
         SearchCurationsQuery(
             keyword=search_text or None,
-            active=active,
-            page=PageRequest(page=page, size=size),
+            active=params.active,
+            paging=PageRequest(page=params.page, size=params.size),
         )
     )
     return PageResponse[AdminCurationListItemResponse].of(

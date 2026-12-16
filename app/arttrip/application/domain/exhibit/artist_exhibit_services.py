@@ -106,7 +106,7 @@ class ListArtistExhibitsService(ListArtistExhibitsUseCase):
                 country_name=None,
                 sort=ExhibitSortField.CREATED_AT,
                 direction=SortDirection.DESC,
-                page=query.page,
+                paging=query.paging,
             )
             return search_exhibit_page(
                 uow, own_exhibits, today=today, policy=self._status_policy

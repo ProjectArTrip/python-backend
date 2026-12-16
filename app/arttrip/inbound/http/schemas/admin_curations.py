@@ -6,7 +6,8 @@ from pydantic import Field
 from arttrip.application.domain.curation.refresh_cycle import RefreshCycle
 from arttrip.application.domain.curation.sort_type import SortType
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
-from arttrip.inbound.http.schemas.base import ApiModel
+from arttrip.inbound.http.query_params import SearchText
+from arttrip.inbound.http.schemas.base import AdminPageParams, ApiModel
 
 TITLE_MAX_LENGTH: Final = 100
 MAX_CURATION_EXHIBITS: Final = 100
@@ -57,3 +58,8 @@ class CurationFormRequest(ApiModel):
 
 class AdminCurationCreatedResponse(ApiModel):
     curation_id: int
+
+
+class AdminCurationSearchParams(AdminPageParams):
+    keyword: SearchText = None
+    active: bool | None = None

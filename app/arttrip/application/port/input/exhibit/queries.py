@@ -39,10 +39,10 @@ class SearchExhibitsQuery:
     country_name: str | None
     sort: ExhibitSortField
     direction: SortDirection
-    page: PageRequest
+    paging: PageRequest
 
 
 @dataclass(frozen=True)
 class ListArtistExhibitsQuery:
     artist_id: int
-    page: PageRequest
+    paging: PageRequest

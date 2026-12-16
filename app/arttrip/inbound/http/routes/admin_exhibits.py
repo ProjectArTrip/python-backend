@@ -78,7 +78,7 @@ def search_exhibits(
             country_name=params.country or None,
             sort=_SORT_FIELDS[params.sort],
             direction=params.direction,
-            page=PageRequest(page=params.page, size=params.size),
+            paging=PageRequest(page=params.page, size=params.size),
         )
     )
     return PageResponse[AdminExhibitListItemResponse].of(

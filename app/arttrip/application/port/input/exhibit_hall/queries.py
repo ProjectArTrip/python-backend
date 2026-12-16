@@ -6,4 +6,4 @@ from arttrip.application.port.input.pagination import PageRequest
 @dataclass(frozen=True)
 class SearchExhibitHallsQuery:
     keyword: str | None
-    page: PageRequest
+    paging: PageRequest
