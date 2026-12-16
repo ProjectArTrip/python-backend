@@ -1,6 +1,11 @@
+from arttrip.outbound.persistence.models.artist import (
+    map_artist_keyword_table,
+    map_artist_table,
+)
 from arttrip.outbound.persistence.models.artist_application import (
     map_artist_application_table,
 )
+from arttrip.outbound.persistence.models.banner import map_banner_table
 from arttrip.outbound.persistence.models.country import (
     map_country_table,
 )
@@ -45,3 +50,6 @@ def map_tables() -> None:
     map_push_delivery_table()
     map_review_table()
     map_review_image_table()
+    map_banner_table()
+    map_artist_table()
+    map_artist_keyword_table()
