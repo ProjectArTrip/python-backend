@@ -39,6 +39,7 @@ from arttrip.outbound.persistence.integrity import (
     translate_integrity_errors,
 )
 from arttrip.outbound.persistence.models import (
+    banner_table,
     curation_exhibit_table,
     exhibit_hall_table,
     exhibit_keyword_table,
@@ -171,6 +172,7 @@ class ExhibitAdapter(ExhibitPort):
             favorite_table,
             exhibit_sync_table,
             exhibit_keyword_table,
+            banner_table,
         )
         for table in dependent_tables:
             self._session.execute(delete(table).where(table.c.exhibit_id == exhibit_id))

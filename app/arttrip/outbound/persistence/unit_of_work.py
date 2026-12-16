@@ -8,6 +8,7 @@ from arttrip.outbound.persistence.adapters.artist_application_adapter import (
     ArtistApplicationAdapter,
 )
 from arttrip.outbound.persistence.adapters.banned_word_adapter import BannedWordAdapter
+from arttrip.outbound.persistence.adapters.banner_adapter import BannerAdapter
 from arttrip.outbound.persistence.adapters.curation_adapter import CurationAdapter
 from arttrip.outbound.persistence.adapters.device_token_adapter import (
     DeviceTokenAdapter,
@@ -57,6 +58,7 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.push_dispatches = PushDispatchAdapter(self._session)
         self.reviews = ReviewAdapter(self._session)
         self.banned_words = BannedWordAdapter(self._session)
+        self.banners = BannerAdapter(self._session)
         return self
 
     def __exit__(

@@ -1,7 +1,12 @@
+from arttrip.outbound.persistence.models.artist import (
+    artist_keyword_table,
+    artist_table,
+)
 from arttrip.outbound.persistence.models.artist_application import (
     artist_application_table,
 )
 from arttrip.outbound.persistence.models.banned_word import banned_word_table
+from arttrip.outbound.persistence.models.banner import banner_table
 from arttrip.outbound.persistence.models.country import (
     country_alias_table,
     country_table,
@@ -66,4 +71,7 @@ __all__ = [
     "users_table",
     "push_delivery_table",
     "push_dispatch_table",
+    "banner_table",
+    "artist_keyword_table",
+    "artist_table",
 ]
