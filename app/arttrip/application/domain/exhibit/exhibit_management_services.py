@@ -287,8 +287,8 @@ def search_exhibit_page(
         policy=policy,
         sort=query.sort,
         direction=query.direction,
-        offset=query.page * query.size,
-        limit=query.size,
+        offset=query.paging.offset,
+        limit=query.paging.size,
     )
     items = tuple(
         ExhibitSearchItem(
@@ -308,5 +308,8 @@ def search_exhibit_page(
         if exhibit.id is not None
     )
     return OffsetPage(
-        items=items, page=query.page, size=query.size, total_elements=total
+        items=items,
+        page=query.paging.page,
+        size=query.paging.size,
+        total_elements=total,
     )

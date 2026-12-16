@@ -8,13 +8,8 @@ from pydantic import BeforeValidator, Field
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.application.port.input.exhibit.commands import CreateExhibitCommand
 from arttrip.application.util.sort_direction import SortDirection
-from arttrip.inbound.http.pagination import (
-    DEFAULT_PAGE_SIZE,
-    AdminPageSize,
-    PageIndex,
-)
 from arttrip.inbound.http.query_params import SearchText
-from arttrip.inbound.http.schemas.base import ApiModel, CaseInsensitive
+from arttrip.inbound.http.schemas.base import AdminPageParams, ApiModel, CaseInsensitive
 
 DRAFT_VALUE_MAX_LENGTH: Final = 32767
 DraftValue = Annotated[str | None, Field(max_length=DRAFT_VALUE_MAX_LENGTH)]
@@ -203,9 +198,7 @@ class ExhibitImportRequest(ApiModel):
 MAX_GENRE_FILTERS: Final = 20
 
 
-class AdminExhibitSearchParams(ApiModel):
-    page: PageIndex = 0
-    size: AdminPageSize = DEFAULT_PAGE_SIZE
+class AdminExhibitSearchParams(AdminPageParams):
     sort: Literal["createdAt", "startDate", "endDate", "title"] = "createdAt"
     direction: Annotated[SortDirection, CaseInsensitive] = SortDirection.DESC
     keyword: SearchText = None

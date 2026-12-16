@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from arttrip.application.port.input.pagination import PageRequest
+
 
 @dataclass(frozen=True)
 class GetCurationQuery:
@@ -20,5 +22,4 @@ class PickCurationQuery:
 class SearchCurationsQuery:
     keyword: str | None
     active: bool | None
-    page: int
-    size: int
+    paging: PageRequest

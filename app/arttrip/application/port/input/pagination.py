@@ -12,6 +12,20 @@ class CursorPage[T]:
 
 
 @dataclass(frozen=True)
+class PageRequest:
+    page: int
+    size: int
+
+    @property
+    def offset(self) -> int:
+        return self.page * self.size
+
+    def __post_init__(self) -> None:
+        if self.page < 0 or self.size < 1:
+            raise ValueError("page must be >= 0 and size must be >= 1")
+
+
+@dataclass(frozen=True)
 class OffsetPage[T]:
     items: tuple[T, ...]
     page: int

@@ -4,6 +4,12 @@ from pydantic import BaseModel, BeforeValidator, ConfigDict
 from pydantic.alias_generators import to_camel
 
 from arttrip.application.port.input.pagination import OffsetPage
+from arttrip.inbound.http.pagination import (
+    DEFAULT_PAGE_SIZE,
+    AdminPageSize,
+    PageIndex,
+    PageSize,
+)
 
 
 class ApiModel(BaseModel):
@@ -37,3 +43,14 @@ class PageResponse[ItemT](ApiModel):
             first=result.is_first,
             last=result.is_last,
         )
+
+
+class AdminPageParams(ApiModel):
+    page: PageIndex = 0
+    size: AdminPageSize = DEFAULT_PAGE_SIZE
+
+
+# 앱 사용자용. 관리자용과 size 상한만 다르다 (PageSize 는 MAX_PAGE_SIZE 까지)
+class PageParams(ApiModel):
+    page: PageIndex = 0
+    size: PageSize = DEFAULT_PAGE_SIZE

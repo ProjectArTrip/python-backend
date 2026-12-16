@@ -1,4 +1,6 @@
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, status
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
@@ -9,6 +11,7 @@ from arttrip.application.port.input.exhibit.commands import (
     UpdateArtistExhibitCommand,
 )
 from arttrip.application.port.input.exhibit.queries import ListArtistExhibitsQuery
+from arttrip.application.port.input.pagination import PageRequest
 from arttrip.inbound.http.dependencies.auth import CurrentUserDep
 from arttrip.inbound.http.dependencies.exhibit import (
     DeleteArtistExhibitUseCaseDep,
@@ -17,11 +20,6 @@ from arttrip.inbound.http.dependencies.exhibit import (
     UpdateArtistExhibitUseCaseDep,
 )
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
-from arttrip.inbound.http.pagination import (
-    DEFAULT_PAGE_SIZE,
-    PageIndexParam,
-    PageSizeParam,
-)
 from arttrip.inbound.http.routes.admin_exhibits import (
     ExhibitIdParam,
     to_list_item_response,
@@ -31,7 +29,7 @@ from arttrip.inbound.http.schemas.admin_exhibits import (
     CreateExhibitRequest,
     ExhibitCreatedResponse,
 )
-from arttrip.inbound.http.schemas.base import PageResponse
+from arttrip.inbound.http.schemas.base import PageParams, PageResponse
 
 router = APIRouter()
 
@@ -75,11 +73,13 @@ def register_artist_exhibit(
 def list_artist_exhibits(
     current_user: CurrentUserDep,
     use_case: ListArtistExhibitsUseCaseDep,
-    page: PageIndexParam = 0,
-    size: PageSizeParam = DEFAULT_PAGE_SIZE,
+    params: Annotated[PageParams, Query()],
 ) -> PageResponse[AdminExhibitListItemResponse]:
     result = use_case.list_artist_exhibits(
-        ListArtistExhibitsQuery(artist_id=current_user.user_id, page=page, size=size)
+        ListArtistExhibitsQuery(
+            artist_id=current_user.user_id,
+            paging=PageRequest(page=params.page, size=params.size),
+        )
     )
     return PageResponse[AdminExhibitListItemResponse].of(
         result,
