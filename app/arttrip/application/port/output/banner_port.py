@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 
 from arttrip.application.domain.banner.banner import Banner
 
@@ -21,9 +22,17 @@ class BannerPort(ABC):
         pass
 
     @abstractmethod
+    def find_by_id_for_update(self, banner_id: int) -> Banner | None:
+        pass
+
+    @abstractmethod
     def remove(self, banner: Banner) -> None:
         pass
 
     @abstractmethod
     def list_all(self) -> list[Banner]:
+        pass
+
+    @abstractmethod
+    def list_visible(self, now: datetime) -> list[Banner]:
         pass

@@ -89,7 +89,7 @@ class TestCreateBannerService:
         storage = InMemoryImageStorage()
         storage.objects["banners/old.jpg"] = b"old"
         banners = Mock(spec=BannerPort)
-        banners.find_by_id.return_value = Banner.create(
+        banners.find_by_id_for_update.return_value = Banner.create(
             title="겨울 기획전",
             image_key="banners/old.jpg",
             exhibit_id=1,

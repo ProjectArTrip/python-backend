@@ -17,7 +17,7 @@ class ListHomeBannersService(ListHomeBannersUseCase):
         with self._uow as uow:
             return tuple(
                 to_home_banner(banner, self._storage)
-                for banner in uow.banners.list_all()
+                for banner in uow.banners.list_visible(now)
                 if banner.is_visible_at(now)
             )
 

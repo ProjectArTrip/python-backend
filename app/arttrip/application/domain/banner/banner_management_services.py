@@ -93,7 +93,7 @@ class UpdateBannerService(UpdateBannerUseCase):
         )
         try:
             with self._uow as uow:
-                banner = uow.banners.find_by_id(command.banner_id)
+                banner = uow.banners.find_by_id_for_update(command.banner_id)
                 if banner is None:
                     raise BannerError.not_found()
                 if uow.exhibits.find_by_id(command.exhibit_id) is None:
@@ -108,7 +108,6 @@ class UpdateBannerService(UpdateBannerUseCase):
                 )
                 previous_key = banner.replace_image(new_keys[0])
         except Exception:
-            # 실패하면 방금 올린 새 이미지만 지운다. 기존 이미지는 아직 쓰이고 있다
             delete_all_quietly(self._storage, new_keys)
             raise
         if previous_key is not None:
