@@ -39,8 +39,9 @@ keyword_table = Table(
     created_at_column(nullable=True),
     updated_at_column(nullable=True),
     UniqueConstraint("type", "name"),
-    CheckConstraint(r"name !~ '\s'", name="name_no_whitespace"),
 )
+
+CheckConstraint(~keyword_table.c.name.regexp_match(r"\s"), name="name_no_whitespace")
 
 
 def map_keyword_table() -> None:

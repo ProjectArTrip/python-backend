@@ -8,6 +8,7 @@ from arttrip.application.port.input.home.queries import (
     ListTodayExhibitsQuery,
 )
 from arttrip.inbound.http.dependencies.auth import OptionalUserDep
+from arttrip.inbound.http.dependencies.banner import ListHomeBannersUseCaseDep
 from arttrip.inbound.http.dependencies.home import (
     ListGenreExhibitsUseCaseDep,
     ListHomeExhibitHallsUseCaseDep,
@@ -16,6 +17,8 @@ from arttrip.inbound.http.dependencies.home import (
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.routes.exhibits import to_exhibit_summary_response
 from arttrip.inbound.http.schemas.home import (
+    HomeBannerListResponse,
+    HomeBannerResponse,
     HomeExhibitHallListResponse,
     HomeExhibitHallResponse,
     HomeExhibitListResponse,
@@ -89,5 +92,27 @@ def list_home_exhibit_halls(
                 hall_type=exhibit_hall.hall_type,
             )
             for exhibit_hall in exhibit_halls
+        ]
+    )
+
+
+@router.get(
+    "/banners",
+    response_model=HomeBannerListResponse,
+    responses=error_responses(ImageError.storage_unavailable),
+)
+def list_home_banners(use_case: ListHomeBannersUseCaseDep) -> HomeBannerListResponse:
+    return HomeBannerListResponse(
+        banners=[
+            HomeBannerResponse(
+                banner_id=banner.banner_id,
+                title=banner.title,
+                subtitle=banner.subtitle,
+                button_label=banner.button_label,
+                action=banner.action,
+                image_url=banner.image_url,
+                exhibit_id=banner.exhibit_id,
+            )
+            for banner in use_case.list_home_banners()
         ]
     )

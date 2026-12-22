@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from arttrip.bootstrap.wiring.artist_application import wire_artist_application
 from arttrip.bootstrap.wiring.auth import wire_auth
+from arttrip.bootstrap.wiring.banner import wire_banner
 from arttrip.bootstrap.wiring.curation import wire_curation
 from arttrip.bootstrap.wiring.exhibit import wire_exhibit
 from arttrip.bootstrap.wiring.favorite import wire_favorite
@@ -57,4 +58,5 @@ def wire(app: FastAPI) -> None:
     wire_curation(overrides)
     wire_search_history(overrides)
     wire_review(overrides)
+    wire_banner(overrides)
     _assert_all_provided(app)

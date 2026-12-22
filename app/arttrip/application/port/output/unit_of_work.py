@@ -6,6 +6,7 @@ from arttrip.application.port.output.artist_application_port import (
     ArtistApplicationPort,
 )
 from arttrip.application.port.output.banned_word_port import BannedWordPort
+from arttrip.application.port.output.banner_port import BannerPort
 from arttrip.application.port.output.curation_port import CurationPort
 from arttrip.application.port.output.device_token_port import DeviceTokenPort
 from arttrip.application.port.output.exhibit_hall_port import ExhibitHallPort
@@ -37,6 +38,7 @@ class UnitOfWork(ABC):
     push_dispatches: PushDispatchPort
     reviews: ReviewPort
     banned_words: BannedWordPort
+    banners: BannerPort
 
     @abstractmethod
     def __enter__(self) -> Self:
