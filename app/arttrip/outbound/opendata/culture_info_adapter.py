@@ -1,6 +1,7 @@
 import logging
 import threading
 import time
+from dataclasses import replace
 from datetime import datetime
 from html import unescape
 from typing import Final
@@ -74,10 +75,23 @@ class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
             seq = _text(item, "seq")
             if seq is None or _text(item, "area") in self._excluded_areas:
                 continue
-            detail = self._get("/detail2", {"seq": seq}).find("items/item")
-            items.append(_to_sourced(seq, item, detail))
+            items.append(_to_sourced(seq, item))
         return SourcedExhibitPage(
             items=tuple(items), total_count=_to_int(body.findtext("totalCount"))
+        )
+
+    def fetch_detail(self, exhibit: SourcedExhibit) -> SourcedExhibit:
+        body = self._get("/detail2", {"seq": exhibit.external_id})
+        detail = body.find("items/item")
+        if detail is None:
+            return exhibit
+        return replace(
+            exhibit,
+            description=_text(detail, "contents1"),
+            poster_url=exhibit.poster_url or _text(detail, "imgUrl"),
+            ticket_url=_text(detail, "url"),
+            address=_text(detail, "placeAddr"),
+            phone=_text(detail, "phone"),
         )
 
     def _wait_for_turn(self) -> None:
@@ -127,22 +141,22 @@ class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
         return body
 
 
-def _to_sourced(seq: str, item: Element, detail: Element | None) -> SourcedExhibit:
+def _to_sourced(seq: str, item: Element) -> SourcedExhibit:
     area = _text(item, "area")
     return SourcedExhibit(
         source=CULTURE_INFO_SOURCE,
         external_id=seq,
         title=_text(item, "title"),
-        description=_detail_text(detail, "contents1"),
-        poster_url=_text(item, "thumbnail") or _detail_text(detail, "imgUrl"),
-        ticket_url=_detail_text(detail, "url"),
+        description=None,
+        poster_url=_text(item, "thumbnail"),
+        ticket_url=None,
         start_date=_to_iso_date(_text(item, "startDate")),
         end_date=_to_iso_date(_text(item, "endDate")),
         place_name=_text(item, "place"),
         country=DOMESTIC_COUNTRY_NAME,
         region=None if area is None else REGION_BY_AREA.get(area, area),
-        address=_detail_text(detail, "placeAddr"),
-        phone=_detail_text(detail, "phone"),
+        address=None,
+        phone=None,
         latitude=_text(item, "gpsY"),
         longitude=_text(item, "gpsX"),
     )
@@ -154,10 +168,6 @@ def _text(element: Element, tag: str) -> str | None:
         return None
     text = unescape(value).strip()
     return text or None
-
-
-def _detail_text(detail: Element | None, tag: str) -> str | None:
-    return None if detail is None else _text(detail, tag)
 
 
 def _to_iso_date(value: str | None) -> str | None:

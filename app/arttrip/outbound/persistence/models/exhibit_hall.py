@@ -25,6 +25,12 @@ exhibit_hall_table = Table(
     Column("id", Integer, Identity(always=False), primary_key=True),
     Column("name", String(255), nullable=False),
     Column("address", String(255), nullable=True),
+    # 주소 조회에 실패해도 전시관은 저장하므로 비어 있을 수 있다
+    Column("detail_address", String(255), nullable=True),
+    Column("postal_code", String(255), nullable=True),
+    Column("sido", String(255), nullable=True),
+    Column("sigungu", String(255), nullable=True),
+    Column("dong", String(255), nullable=True),
     Column("phone", String(255), nullable=True),
     Column("region", String(255), nullable=False),
     Column("country_code", String(2), nullable=False),

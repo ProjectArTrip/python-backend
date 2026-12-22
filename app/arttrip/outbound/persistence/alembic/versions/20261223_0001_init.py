@@ -2,10 +2,11 @@
 
 Revision ID: 0001
 Revises:
-Create Date: 2026-11-23 23:08:54.535268
+Create Date: 2026-12-23 00:56:18.064022
 
 """
 
+from datetime import datetime, UTC
 from typing import Sequence, Union
 
 from alembic import op
@@ -17,6 +18,95 @@ revision: str = "0001"
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
+
+
+GENRES = [
+    "현대미술",
+    "순수미술",
+    "사진",
+    "디지털/미디어아트",
+    "역사/고전미술",
+    "팝아트",
+    "근대미술",
+    "설치미술",
+    "회화",
+    "조각",
+    "공예",
+]
+STYLES = [
+    "몰입형",
+    "인터랙티브",
+    "VR/AR",
+    "공간연출",
+    "미디어아트",
+    "팝업",
+    "사운드기반",
+    "퍼포먼스",
+]
+COUNTRIES = [
+    ("KR", "한국"),
+    ("FR", "프랑스"),
+    ("DE", "독일"),
+    ("JP", "일본"),
+    ("IT", "이탈리아"),
+    ("US", "미국"),
+    ("AT", "오스트리아"),
+    ("CN", "중국"),
+]
+REGIONS = ["서울", "경기", "충청", "강원", "전라", "경상", "제주"]
+KOREA_CODE = "KR"
+KOREA_ALIAS = "대한민국"
+
+keyword_table = sa.table(
+    "keyword",
+    sa.column("name", sa.String),
+    sa.column("type", sa.String),
+)
+country_table = sa.table(
+    "country",
+    sa.column("id", sa.Integer),
+    sa.column("code", sa.String),
+    sa.column("name", sa.String),
+    sa.column("display_order", sa.Integer),
+    sa.column("created_at", sa.DateTime(timezone=True)),
+    sa.column("updated_at", sa.DateTime(timezone=True)),
+)
+region_table = sa.table(
+    "region",
+    sa.column("name", sa.String),
+    sa.column("display_order", sa.Integer),
+    sa.column("created_at", sa.DateTime(timezone=True)),
+    sa.column("updated_at", sa.DateTime(timezone=True)),
+)
+country_alias_table = sa.table(
+    "country_alias",
+    sa.column("country_id", sa.Integer),
+    sa.column("name", sa.String),
+    sa.column("created_at", sa.DateTime(timezone=True)),
+    sa.column("updated_at", sa.DateTime(timezone=True)),
+)
+
+
+FIXED_BANNERS = [
+    ("ARTIST_REGISTER", "작가 등록하기", None, None),
+    (
+        "EXHIBIT_REPORT",
+        "아트트립에 없는 전시가 있나요?",
+        "좋은 전시를 함께 발견해요.",
+        "전시 제보하기",
+    ),
+]
+
+banner_table = sa.table(
+    "banner",
+    sa.column("title", sa.String),
+    sa.column("subtitle", sa.String),
+    sa.column("display_order", sa.Integer),
+    sa.column("active", sa.Boolean),
+    sa.column("button_label", sa.String),
+    sa.column("banner_type", sa.String),
+    sa.column("created_at", sa.DateTime(timezone=True)),
+)
 
 
 def upgrade() -> None:
@@ -125,6 +215,11 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
         sa.Column("name", sa.String(length=255), nullable=False),
         sa.Column("address", sa.String(length=255), nullable=True),
+        sa.Column("detail_address", sa.String(length=255), nullable=True),
+        sa.Column("postal_code", sa.String(length=255), nullable=True),
+        sa.Column("sido", sa.String(length=255), nullable=True),
+        sa.Column("sigungu", sa.String(length=255), nullable=True),
+        sa.Column("dong", sa.String(length=255), nullable=True),
         sa.Column("phone", sa.String(length=255), nullable=True),
         sa.Column("region", sa.String(length=255), nullable=False),
         sa.Column("country_code", sa.String(length=2), nullable=False),
@@ -133,6 +228,21 @@ def upgrade() -> None:
         sa.Column("longitude", sa.Numeric(precision=10, scale=7), nullable=False),
         sa.Column("opening_hours", sa.String(length=500), nullable=True),
         sa.Column("closed_days", sa.String(length=255), nullable=True),
+        sa.Column("image_key", sa.String(length=512), nullable=True),
+        sa.Column(
+            "hall_type",
+            sa.Enum(
+                "MUSEUM",
+                "GALLERY",
+                "EXHIBITION_ROOM",
+                "STUDIO",
+                name="hall_type",
+                native_enum=False,
+                create_constraint=True,
+                length=50,
+            ),
+            nullable=True,
+        ),
         sa.Column(
             "created_at",
             postgresql.TIMESTAMP(timezone=True, precision=6),
@@ -309,10 +419,27 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.CheckConstraint(
-            "btrim(profile_image_key) <> ''",
+            "btrim(profile_image_key) != ''",
             name=op.f("ck_users_profile_image_key_not_blank"),
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_users")),
+    )
+    op.create_table(
+        "artist",
+        sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
+        sa.Column("name", sa.String(length=255), nullable=False),
+        sa.Column("profile_image_key", sa.String(length=255), nullable=True),
+        sa.Column("user_id", sa.Integer(), nullable=True),
+        sa.Column(
+            "created_at",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=False,
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"], ["users.id"], name=op.f("fk_artist_user_id_users")
+        ),
+        sa.PrimaryKeyConstraint("id", name=op.f("pk_artist")),
+        sa.UniqueConstraint("user_id", name=op.f("uq_artist_user_id")),
     )
     op.create_table(
         "artist_application",
@@ -667,7 +794,7 @@ def upgrade() -> None:
             nullable=True,
         ),
         sa.CheckConstraint(
-            "(is_read = false AND read_at IS NULL) OR (is_read = true AND read_at IS NOT NULL)",
+            "is_read IS false AND read_at IS NULL OR is_read IS true AND read_at IS NOT NULL",
             name=op.f("ck_user_notice_read_state"),
         ),
         sa.ForeignKeyConstraint(
@@ -687,6 +814,96 @@ def upgrade() -> None:
         "user_notice",
         ["user_id", sa.literal_column("created_at DESC")],
         unique=False,
+    )
+    op.create_table(
+        "artist_keyword",
+        sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
+        sa.Column("artist_id", sa.Integer(), nullable=False),
+        sa.Column("keyword_id", sa.Integer(), nullable=False),
+        sa.Column(
+            "created_at",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=False,
+        ),
+        sa.ForeignKeyConstraint(
+            ["artist_id"],
+            ["artist.id"],
+            name=op.f("fk_artist_keyword_artist_id_artist"),
+        ),
+        sa.ForeignKeyConstraint(
+            ["keyword_id"],
+            ["keyword.id"],
+            name=op.f("fk_artist_keyword_keyword_id_keyword"),
+        ),
+        sa.PrimaryKeyConstraint("id", name=op.f("pk_artist_keyword")),
+        sa.UniqueConstraint(
+            "artist_id",
+            "keyword_id",
+            name=op.f("uq_artist_keyword_artist_id_keyword_id"),
+        ),
+    )
+    op.create_table(
+        "banner",
+        sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
+        sa.Column("title", sa.String(length=100), nullable=False),
+        sa.Column("subtitle", sa.String(length=100), nullable=True),
+        sa.Column("image_key", sa.String(length=1024), nullable=True),
+        sa.Column("exhibit_id", sa.Integer(), nullable=True),
+        sa.Column("display_order", sa.Integer(), nullable=False),
+        sa.Column("active", sa.Boolean(), nullable=False),
+        sa.Column("button_label", sa.String(length=100), nullable=True),
+        sa.Column(
+            "banner_type",
+            sa.Enum(
+                "GENERAL",
+                "ARTIST_REGISTER",
+                "EXHIBIT_REPORT",
+                name="banner_type",
+                native_enum=False,
+                create_constraint=True,
+                length=50,
+            ),
+            nullable=False,
+        ),
+        sa.Column(
+            "visible_from",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=True,
+        ),
+        sa.Column(
+            "visible_to",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=True,
+        ),
+        sa.Column("created_by", sa.Integer(), nullable=True),
+        sa.Column(
+            "created_at",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            postgresql.TIMESTAMP(timezone=True, precision=6),
+            nullable=True,
+        ),
+        sa.CheckConstraint(
+            "banner_type != 'GENERAL' OR image_key IS NOT NULL AND exhibit_id IS NOT NULL AND visible_from IS NOT NULL AND visible_to IS NOT NULL AND created_by IS NOT NULL",
+            name=op.f("ck_banner_general_required"),
+        ),
+        sa.CheckConstraint(
+            "updated_at IS NULL OR created_at <= updated_at",
+            name=op.f("ck_banner_audit_time"),
+        ),
+        sa.CheckConstraint(
+            "visible_from < visible_to", name=op.f("ck_banner_visible_period")
+        ),
+        sa.ForeignKeyConstraint(
+            ["created_by"], ["users.id"], name=op.f("fk_banner_created_by_users")
+        ),
+        sa.ForeignKeyConstraint(
+            ["exhibit_id"], ["exhibit.id"], name=op.f("fk_banner_exhibit_id_exhibit")
+        ),
+        sa.PrimaryKeyConstraint("id", name=op.f("pk_banner")),
     )
     op.create_table(
         "curation_exhibit",
@@ -919,6 +1136,69 @@ def upgrade() -> None:
             name=op.f("uq_review_image_review_id_display_order"),
         ),
     )
+
+    # 기준 데이터는 자동 생성되지 않는다. init 을 다시 만들면 이 아래를 옮긴다
+    now = datetime.now(UTC)
+    op.bulk_insert(
+        keyword_table,
+        [{"name": name, "type": "GENRE"} for name in GENRES]
+        + [{"name": name, "type": "STYLE"} for name in STYLES],
+    )
+    op.bulk_insert(
+        country_table,
+        [
+            {
+                "code": code,
+                "name": name,
+                "display_order": order,
+                "created_at": now,
+                "updated_at": now,
+            }
+            for order, (code, name) in enumerate(COUNTRIES)
+        ],
+    )
+    op.bulk_insert(
+        region_table,
+        [
+            {"name": name, "display_order": order, "created_at": now, "updated_at": now}
+            for order, name in enumerate(REGIONS)
+        ],
+    )
+    korea_id = (
+        op.get_bind()
+        .execute(
+            sa.select(country_table.c.id).where(country_table.c.code == KOREA_CODE)
+        )
+        .scalar_one()
+    )
+    op.bulk_insert(
+        country_alias_table,
+        [
+            {
+                "country_id": korea_id,
+                "name": KOREA_ALIAS,
+                "created_at": now,
+                "updated_at": now,
+            }
+        ],
+    )
+    op.bulk_insert(
+        banner_table,
+        [
+            {
+                "title": title,
+                "subtitle": subtitle,
+                "button_label": button_label,
+                "display_order": order,
+                "active": True,
+                "banner_type": banner_type,
+                "created_at": now,
+            }
+            for order, (banner_type, title, subtitle, button_label) in enumerate(
+                FIXED_BANNERS
+            )
+        ],
+    )
     # ### end Alembic commands ###
 
 
@@ -944,6 +1224,8 @@ def downgrade() -> None:
     op.drop_table("exhibit_keyword")
     op.drop_index(op.f("ix_curation_exhibit_exhibit_id"), table_name="curation_exhibit")
     op.drop_table("curation_exhibit")
+    op.drop_table("banner")
+    op.drop_table("artist_keyword")
     op.drop_index(op.f("ix_user_notice_user_id_created_at"), table_name="user_notice")
     op.drop_index(
         op.f("ix_user_notice_user_id"),
@@ -973,6 +1255,7 @@ def downgrade() -> None:
         op.f("ix_artist_application_status_created_at"), table_name="artist_application"
     )
     op.drop_table("artist_application")
+    op.drop_table("artist")
     op.drop_table("users")
     op.drop_table("region")
     op.drop_table("push_dispatch")

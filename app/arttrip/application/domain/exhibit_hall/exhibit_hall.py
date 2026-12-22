@@ -16,6 +16,11 @@ class ExhibitHall:
         id_: int | None,
         name: str,
         address: str | None,
+        detail_address: str | None,
+        postal_code: str | None,
+        sido: str | None,
+        sigungu: str | None,
+        dong: str | None,
         phone: str | None,
         region: str,
         country_code: str,
@@ -30,6 +35,11 @@ class ExhibitHall:
         self._id = id_
         self.name = name
         self.address = address
+        self.detail_address = detail_address
+        self.postal_code = postal_code
+        self.sido = sido
+        self.sigungu = sigungu
+        self.dong = dong
         self.phone = phone
         self.region = region
         self.country_code = country_code
@@ -66,6 +76,11 @@ class ExhibitHall:
             id_=None,
             name=name,
             address=address,
+            detail_address=None,
+            postal_code=None,
+            sido=None,
+            sigungu=None,
+            dong=None,
             phone=phone,
             region=region,
             country_code=country_code,

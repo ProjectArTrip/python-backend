@@ -1,5 +1,5 @@
 # 개발 중 반복하는 명령 묶음. 사용: make <이름>
-.PHONY: fmt lint test check logs dev migrate revision reset-db
+.PHONY: fmt lint test check logs dev migrate revision
 
 # 코드 정리 (자동 수정 포함)
 fmt:
@@ -29,10 +29,3 @@ dev: check logs
 migrate:
 	poetry run alembic upgrade head
 	poetry run alembic check
-
-VERSIONS := app/arttrip/outbound/persistence/alembic/versions
-reset-db:
-	rm -f $(VERSIONS)/*_0001_*.py $(VERSIONS)/*_0002_*.py
-	poetry run alembic revision --autogenerate --rev-id 0001 -m "init"
-	poetry run alembic upgrade 0001
-	poetry run alembic revision --rev-id 0002 -m "keyword_data"
