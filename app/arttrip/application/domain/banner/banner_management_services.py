@@ -121,7 +121,7 @@ class DeleteBannerService(DeleteBannerUseCase):
 
     def delete_banner(self, banner_id: int) -> None:
         with self._uow as uow:
-            banner = uow.banners.find_by_id(banner_id)
+            banner = uow.banners.find_by_id_for_update(banner_id)
             if banner is None:
                 raise BannerError.not_found()
             if banner.is_fixed:
