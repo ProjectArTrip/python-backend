@@ -25,9 +25,9 @@ from arttrip.application.port.input.exhibit.results import (
     ExhibitSearchItem,
     ExhibitSummary,
     ManagedExhibit,
+    OpenDataExhibitPage,
 )
 from arttrip.application.port.input.pagination import OffsetPage
-from arttrip.application.port.output.exhibit_source_port import SourcedExhibitPage
 
 
 class GetExhibitUseCase(ABC):
@@ -98,7 +98,9 @@ class PreviewExhibitImportUseCase(ABC):
 
 class ImportExhibitsUseCase(ABC):
     @abstractmethod
-    def import_exhibits(self, rows: Sequence[ExhibitImportRow]) -> ExhibitImportResult:
+    def import_exhibits(
+        self, rows: Sequence[ExhibitImportRow], *, skip_invalid: bool
+    ) -> ExhibitImportResult:
         pass
 
 
@@ -130,5 +132,5 @@ class DeleteArtistExhibitUseCase(ABC):
 
 class FetchOpenDataExhibitsUseCase(ABC):
     @abstractmethod
-    def fetch_open_data_exhibits(self, page_index: int) -> SourcedExhibitPage:
+    def fetch_open_data_exhibits(self, page_index: int) -> OpenDataExhibitPage:
         pass

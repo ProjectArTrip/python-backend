@@ -178,21 +178,28 @@ class ExhibitImportPreviewResponse(ApiModel):
     rows: list[ExhibitImportPreviewRowResponse]
     duplicate_rows: list[int]
     errors: list[ExhibitImportErrorResponse]
-    source_total_count: int | None = None
 
 
 class ExhibitImportResponse(ApiModel):
     created_count: int
     exhibit_ids: list[int]
     skipped_count: int
+    errors: list[ExhibitImportErrorResponse]
 
 
 class ExhibitImportPreviewRowResponse(ExhibitDraftRow):
     status: ImportRowStatus
 
 
+class OpenDataExhibitPreviewResponse(ExhibitImportPreviewResponse):
+    duplicate_count: int
+    checked_count: int
+    source_total_count: int
+
+
 class ExhibitImportRequest(ApiModel):
     rows: list[ExhibitDraftRow] = Field(min_length=1)
+    skip_invalid: bool = False
 
 
 MAX_GENRE_FILTERS: Final = 20

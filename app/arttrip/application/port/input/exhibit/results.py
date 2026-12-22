@@ -5,6 +5,7 @@ from decimal import Decimal
 from arttrip.application.domain.exhibit.exhibit_list_sort import ExhibitListCursor
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.application.port.input.exhibit.commands import ExhibitImportRow
+from arttrip.application.port.output.exhibit_source_port import SourcedExhibit
 
 
 @dataclass(frozen=True)
@@ -124,6 +125,20 @@ class ExhibitImportResult:
     exhibit_ids: tuple[int, ...]
     skipped_row_numbers: tuple[int, ...]
     issues: tuple[ExhibitImportIssue, ...]
+
+
+@dataclass(frozen=True)
+class OpenDataExhibitRow:
+    row_number: int
+    exhibit: SourcedExhibit
+
+
+@dataclass(frozen=True)
+class OpenDataExhibitPage:
+    rows: tuple[OpenDataExhibitRow, ...]
+    registered_count: int
+    checked_count: int
+    source_total_count: int
 
 
 @dataclass(frozen=True)

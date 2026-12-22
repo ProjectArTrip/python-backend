@@ -39,6 +39,7 @@ from arttrip.inbound.http.schemas.admin_exhibits import (
     ExhibitImportRequest,
     ExhibitImportResponse,
     ImportRowStatus,
+    OpenDataExhibitPreviewResponse,
 )
 
 router = APIRouter()
@@ -104,37 +105,36 @@ def import_exhibits(
     except InvalidDraftsError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 
-    if issues:
+    if issues and not body.skip_invalid:
         raise _reject_import(issues)
 
-    result = use_case.import_exhibits(rows)
+    result = use_case.import_exhibits(rows, skip_invalid=body.skip_invalid)
 
-    if result.issues:
+    if result.issues and not body.skip_invalid:
         raise _reject_import(result.issues)
     return ExhibitImportResponse(
         created_count=len(result.exhibit_ids),
         exhibit_ids=list(result.exhibit_ids),
         skipped_count=len(result.skipped_row_numbers),
+        errors=_to_error_responses([*issues, *result.issues]),
     )
 
 
 @router.get(
     "/opendata/preview",
-    response_model=ExhibitImportPreviewResponse,
+    response_model=OpenDataExhibitPreviewResponse,
     responses=error_responses(*ADMIN_ERRORS, ExhibitError.source_unavailable),
 )
 def preview_open_data_exhibits(
     fetch_use_case: FetchOpenDataExhibitsUseCaseDep,
     preview_use_case: PreviewExhibitImportUseCaseDep,
     page: PageIndexParam = 0,
-) -> ExhibitImportPreviewResponse:
+) -> OpenDataExhibitPreviewResponse:
 
     sourced = fetch_use_case.fetch_open_data_exhibits(page)
-    first_row_number = page * settings.opendata.page_size + 1
 
     drafts = [
-        from_sourced(item, row_number=first_row_number + index)
-        for index, item in enumerate(sourced.items)
+        from_sourced(row.exhibit, row_number=row.row_number) for row in sourced.rows
     ]
 
     rows, draft_issues = to_import_rows(
@@ -142,14 +142,20 @@ def preview_open_data_exhibits(
     )
 
     preview = preview_use_case.preview_exhibit_import(rows)
+    duplicate_rows = set(preview.duplicate_row_numbers)
 
     response = _to_preview_response(
-        drafts,
+        [draft for draft in drafts if draft.row_number not in duplicate_rows],
         issues=[*draft_issues, *preview.issues],
-        duplicate_row_numbers=preview.duplicate_row_numbers,
+        duplicate_row_numbers=(),
     )
 
-    return response.model_copy(update={"source_total_count": sourced.total_count})
+    return OpenDataExhibitPreviewResponse(
+        **response.model_dump(),
+        duplicate_count=sourced.registered_count + len(duplicate_rows),
+        checked_count=sourced.checked_count,
+        source_total_count=sourced.source_total_count,
+    )
 
 
 def _read_upload(file: UploadFile) -> ExhibitImportSheet:

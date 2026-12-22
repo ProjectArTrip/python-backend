@@ -172,6 +172,7 @@ def build_fetch_open_data_exhibits_use_case(
     request: Request,
 ) -> FetchOpenDataExhibitsUseCase:
     return FetchOpenDataExhibitsService(
+        uow=new_unit_of_work(request),
         source=request.app.state.exhibit_source,
         page_size=settings.opendata.page_size,
     )

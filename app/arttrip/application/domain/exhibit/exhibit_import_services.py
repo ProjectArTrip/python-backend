@@ -23,6 +23,8 @@ from arttrip.application.port.input.exhibit.results import (
     ExhibitImportIssue,
     ExhibitImportPreview,
     ExhibitImportResult,
+    OpenDataExhibitPage,
+    OpenDataExhibitRow,
 )
 from arttrip.application.port.input.exhibit.use_cases import (
     FetchOpenDataExhibitsUseCase,
@@ -33,7 +35,7 @@ from arttrip.application.port.input.exhibit.use_cases import (
 from arttrip.application.port.output.exhibit_port import ExhibitKey
 from arttrip.application.port.output.exhibit_source_port import (
     ExhibitSourcePort,
-    SourcedExhibitPage,
+    SourcedExhibit,
 )
 from arttrip.application.port.output.unit_of_work import UnitOfWork
 from arttrip.application.util.exception import DomainException
@@ -86,14 +88,16 @@ class ImportExhibitsService(ImportExhibitsUseCase):
         self._uow = uow
         self._status_policy = status_policy
 
-    def import_exhibits(self, rows: Sequence[ExhibitImportRow]) -> ExhibitImportResult:
+    def import_exhibits(
+        self, rows: Sequence[ExhibitImportRow], *, skip_invalid: bool
+    ) -> ExhibitImportResult:
         today = to_service_date(datetime.now(UTC))
         with self._uow as uow:
             lookup = _load_import_lookup(uow, rows)
             plan = _plan_import(
                 uow, rows, lookup, today=today, policy=self._status_policy
             )
-            if plan.issues:
+            if plan.issues and not skip_invalid:
                 return ExhibitImportResult(
                     exhibit_ids=(),
                     skipped_row_numbers=plan.duplicate_row_numbers,
@@ -105,7 +109,7 @@ class ImportExhibitsService(ImportExhibitsUseCase):
         return ExhibitImportResult(
             exhibit_ids=exhibit_ids,
             skipped_row_numbers=plan.duplicate_row_numbers,
-            issues=(),
+            issues=plan.issues,
         )
 
     def _build_exhibits(
@@ -154,12 +158,37 @@ class ImportExhibitsService(ImportExhibitsUseCase):
 
 
 class FetchOpenDataExhibitsService(FetchOpenDataExhibitsUseCase):
-    def __init__(self, *, source: ExhibitSourcePort, page_size: int) -> None:
+    def __init__(
+        self, *, uow: UnitOfWork, source: ExhibitSourcePort, page_size: int
+    ) -> None:
+        self._uow = uow
         self._source = source
         self._page_size = page_size
 
-    def fetch_open_data_exhibits(self, page_index: int) -> SourcedExhibitPage:
-        return self._source.fetch_page(page_no=page_index + 1, size=self._page_size)
+    def fetch_open_data_exhibits(self, page_index: int) -> OpenDataExhibitPage:
+        listing = self._source.fetch_page(page_no=page_index + 1, size=self._page_size)
+        keys = [_sourced_key(item) for item in listing.items]
+        with self._uow as uow:
+            registered_keys = uow.exhibits.find_existing_keys(
+                {key for key in keys if key is not None}
+            )
+
+        # 상세 조회는 건마다 외부 호출이라 DB 세션을 닫은 뒤에 한다
+        first_row_number = page_index * self._page_size + 1
+        rows = tuple(
+            OpenDataExhibitRow(
+                row_number=first_row_number + index,
+                exhibit=self._source.fetch_detail(item),
+            )
+            for index, (item, key) in enumerate(zip(listing.items, keys, strict=True))
+            if key not in registered_keys
+        )
+        return OpenDataExhibitPage(
+            rows=rows,
+            registered_count=len(listing.items) - len(rows),
+            checked_count=min((page_index + 1) * self._page_size, listing.total_count),
+            source_total_count=listing.total_count,
+        )
 
 
 def _plan_import(
@@ -291,3 +320,18 @@ def _keywords_by_name(
 
 def _import_key(command: CreateExhibitCommand) -> ExhibitKey:
     return (command.hall_name.strip(), command.title.strip(), command.start_date)
+
+
+def _sourced_key(exhibit: SourcedExhibit) -> ExhibitKey | None:
+    """_import_key 와 같은 기준이다. 값이 잘못된 전시는 거르지 않고 오류로 보여 준다."""
+    if exhibit.place_name is None or exhibit.title is None:
+        return None
+    try:
+        start_date = (
+            None
+            if exhibit.start_date is None
+            else date.fromisoformat(exhibit.start_date)
+        )
+    except ValueError:
+        return None
+    return (exhibit.place_name.strip(), exhibit.title.strip(), start_date)

@@ -36,4 +36,8 @@ class SourcedExhibitPage:
 class ExhibitSourcePort(ABC):
     @abstractmethod
     def fetch_page(self, *, page_no: int, size: int) -> SourcedExhibitPage:
-        pass
+        """목록만 조회한다. 상세에만 있는 값은 비어 있다."""
+
+    @abstractmethod
+    def fetch_detail(self, exhibit: SourcedExhibit) -> SourcedExhibit:
+        """목록에서 받은 전시에 상세 값을 채워 돌려준다."""
