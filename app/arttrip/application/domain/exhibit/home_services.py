@@ -62,11 +62,11 @@ class ListTodayExhibitsService(ListTodayExhibitsUseCase):
                     pivot=_random.random(),
                     limit=self._size,
                 )
-                exhibit_ids = self._cache.save_if_absent(
-                    day=today,
-                    criteria=criteria,
-                    exhibit_ids=[e.id for e in picked if e.id is not None],
-                )
+                exhibit_ids = [e.id for e in picked if e.id is not None]
+                if exhibit_ids:
+                    exhibit_ids = self._cache.save_if_absent(
+                        day=today, criteria=criteria, exhibit_ids=exhibit_ids
+                    )
             exhibits = uow.exhibits.find_by_ids(exhibit_ids)
             return _to_summaries(
                 uow, exhibits, query.user_id, today, self._status_policy
