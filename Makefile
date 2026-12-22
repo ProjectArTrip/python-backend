@@ -29,10 +29,3 @@ dev: check logs
 migrate:
 	poetry run alembic upgrade head
 	poetry run alembic check
-
-VERSIONS := app/arttrip/outbound/persistence/alembic/versions
-reset-db:
-	rm -f $(VERSIONS)/*_0001_*.py $(VERSIONS)/*_0002_*.py
-	poetry run alembic revision --autogenerate --rev-id 0001 -m "init"
-	poetry run alembic upgrade 0001
-	poetry run alembic revision --rev-id 0002 -m "keyword_data"
