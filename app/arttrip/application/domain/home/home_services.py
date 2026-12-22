@@ -1,6 +1,7 @@
 import secrets
 from datetime import UTC, date, datetime
 
+from arttrip.application.domain.artist.artist_services import to_artist_summaries
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
 from arttrip.application.domain.exhibit.exhibit_services import to_exhibit_summary
@@ -10,6 +11,7 @@ from arttrip.application.domain.exhibit.exhibit_status_policy import (
 from arttrip.application.domain.exhibit_hall.exhibit_hall_services import (
     to_exhibit_hall_search_item,
 )
+from arttrip.application.port.input.artist.results import ArtistSummary
 from arttrip.application.port.input.exhibit.results import ExhibitSummary
 from arttrip.application.port.input.exhibit_hall.results import ExhibitHallSearchItem
 from arttrip.application.port.input.home.queries import (
@@ -18,6 +20,7 @@ from arttrip.application.port.input.home.queries import (
 )
 from arttrip.application.port.input.home.use_cases import (
     ListGenreExhibitsUseCase,
+    ListHomeArtistsUseCase,
     ListHomeExhibitHallsUseCase,
     ListTodayExhibitsUseCase,
 )
@@ -115,6 +118,20 @@ class ListHomeExhibitHallsService(ListHomeExhibitHallsUseCase):
                 to_exhibit_hall_search_item(hall, count, self._storage)
                 for hall, count in rows
             )
+
+
+class ListHomeArtistsService(ListHomeArtistsUseCase):
+    def __init__(
+        self, *, uow: UnitOfWork, storage: ImageStoragePort, size: int
+    ) -> None:
+        self._uow = uow
+        self._storage = storage
+        self._size = size
+
+    def list_home_artists(self) -> tuple[ArtistSummary, ...]:
+        with self._uow as uow:
+            artists = uow.artists.list_recent(limit=self._size)
+            return to_artist_summaries(uow, artists, self._storage)
 
 
 def _to_summaries(

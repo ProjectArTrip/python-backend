@@ -4,6 +4,7 @@ from fastapi import Depends
 
 from arttrip.application.port.input.home.use_cases import (
     ListGenreExhibitsUseCase,
+    ListHomeArtistsUseCase,
     ListHomeExhibitHallsUseCase,
     ListTodayExhibitsUseCase,
 )
@@ -33,4 +34,13 @@ def provide_list_home_exhibit_halls_use_case() -> ListHomeExhibitHallsUseCase:
 
 ListHomeExhibitHallsUseCaseDep = Annotated[
     ListHomeExhibitHallsUseCase, Depends(provide_list_home_exhibit_halls_use_case)
+]
+
+
+def provide_list_home_artists_use_case() -> ListHomeArtistsUseCase:
+    raise NotImplementedError("composition root must override this dependency")
+
+
+ListHomeArtistsUseCaseDep = Annotated[
+    ListHomeArtistsUseCase, Depends(provide_list_home_artists_use_case)
 ]

@@ -46,6 +46,7 @@ def map_artist_table() -> None:
                 "ArtistKeyword",
                 back_populates="artist",
                 cascade="all, delete-orphan",
+                lazy="selectin",
             ),
         },
     )

@@ -37,3 +37,14 @@ class HomeBannerResponse(ApiModel):
 
 class HomeBannerListResponse(ApiModel):
     banners: list[HomeBannerResponse]
+
+
+class HomeArtistResponse(ApiModel):
+    artist_id: int
+    name: str
+    genres: list[str]
+    profile_image_url: str | None
+
+
+class HomeArtistListResponse(ApiModel):
+    artists: list[HomeArtistResponse]

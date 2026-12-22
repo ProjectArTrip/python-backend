@@ -5,6 +5,7 @@ from typing import Self
 from arttrip.application.port.output.artist_application_port import (
     ArtistApplicationPort,
 )
+from arttrip.application.port.output.artist_port import ArtistPort
 from arttrip.application.port.output.banned_word_port import BannedWordPort
 from arttrip.application.port.output.banner_port import BannerPort
 from arttrip.application.port.output.curation_port import CurationPort
@@ -39,6 +40,7 @@ class UnitOfWork(ABC):
     reviews: ReviewPort
     banned_words: BannedWordPort
     banners: BannerPort
+    artists: ArtistPort
 
     @abstractmethod
     def __enter__(self) -> Self:

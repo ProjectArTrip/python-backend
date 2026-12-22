@@ -4,6 +4,7 @@ from typing import Self
 from sqlalchemy.orm import Session, sessionmaker
 
 from arttrip.application.port.output.unit_of_work import UnitOfWork
+from arttrip.outbound.persistence.adapters.artist_adapter import ArtistAdapter
 from arttrip.outbound.persistence.adapters.artist_application_adapter import (
     ArtistApplicationAdapter,
 )
@@ -59,6 +60,7 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.reviews = ReviewAdapter(self._session)
         self.banned_words = BannedWordAdapter(self._session)
         self.banners = BannerAdapter(self._session)
+        self.artists = ArtistAdapter(self._session)
         return self
 
     def __exit__(
