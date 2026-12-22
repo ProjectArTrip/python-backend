@@ -5,10 +5,8 @@ from sqlalchemy import ColumnElement, distinct, func, or_, select
 from sqlalchemy.orm import Session
 
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.exhibit_hall.exhibit_hall import (
-    DEFAULT_COUNTRY_CODE,
-    ExhibitHall,
-)
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
+from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 from arttrip.application.port.output.exhibit_hall_port import ExhibitHallPort
 from arttrip.outbound.persistence.exhibit_conditions import build_exhibit_conditions
 from arttrip.outbound.persistence.models import exhibit_hall_table, exhibit_table

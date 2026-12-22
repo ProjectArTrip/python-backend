@@ -1,4 +1,3 @@
-from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.port.input.location.results import CountryView, RegionView
 from arttrip.application.port.input.location.use_cases import (
     ListDomesticRegionsUseCase,
@@ -30,15 +29,3 @@ class ListDomesticRegionsService(ListDomesticRegionsUseCase):
                 RegionView(name=region.name, image_url=region.image_url)
                 for region in uow.locations.list_regions()
             ]
-
-
-def ensure_known_location(
-    uow: UnitOfWork, *, country_code: str | None, regions: frozenset[str]
-) -> None:
-    if regions - {known.name for known in uow.locations.list_regions()}:
-        raise ExhibitError.unknown_region()
-    if (
-        country_code is not None
-        and uow.locations.find_country_by_code(country_code) is None
-    ):
-        raise ExhibitError.unknown_country()

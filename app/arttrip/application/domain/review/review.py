@@ -134,10 +134,6 @@ class Review:
         if self.user_id != user_id:
             raise ReviewError.not_found()
 
-    def ensure_readable_by(self, user_id: int | None) -> None:
-        if self.status is not ReviewStatus.APPROVED and self.user_id != user_id:
-            raise ReviewError.not_found()
-
     def image_keys(self) -> list[str]:
         return [image.image_key for image in self.images]
 

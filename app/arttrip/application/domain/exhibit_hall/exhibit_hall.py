@@ -3,8 +3,8 @@ from typing import Final
 
 from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
+from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 
-DEFAULT_COUNTRY_CODE: Final = "KR"
 MAX_LATITUDE: Final = Decimal(90)
 MAX_LONGITUDE: Final = Decimal(180)
 
