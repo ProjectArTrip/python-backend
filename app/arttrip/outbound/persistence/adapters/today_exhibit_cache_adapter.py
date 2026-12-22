@@ -26,7 +26,9 @@ class RedisTodayExhibitCacheAdapter(TodayExhibitCachePort):
         except RedisError:
             _logger.warning("today exhibit cache read failed", exc_info=True)
             return None
-        return _decode(cached) if isinstance(cached, str) else None
+        if not isinstance(cached, str) or not cached:
+            return None
+        return _decode(cached)
 
     def save_if_absent(
         self, *, day: date, criteria: ExhibitFilter, exhibit_ids: list[int]
