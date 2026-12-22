@@ -1,6 +1,6 @@
 from collections.abc import Collection, Sequence
 from datetime import date
-from typing import Any, Final, cast
+from typing import Any, Final
 
 from sqlalchemy import (
     ColumnElement,
@@ -13,7 +13,7 @@ from sqlalchemy import (
     tuple_,
     update,
 )
-from sqlalchemy.orm import Session, QueryableAttribute, selectinload
+from sqlalchemy.orm import QueryableAttribute, Session, selectinload
 
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
@@ -131,7 +131,7 @@ class ExhibitAdapter(ExhibitPort):
     ) -> list[Exhibit]:
         column = _SORT_COLUMNS[sort]
         ordered = column.asc() if direction is SortDirection.ASC else column.desc()
-        keywords = cast(QueryableAttribute[Any], Exhibit.keywords)
+        keywords: QueryableAttribute[Any] = getattr(Exhibit, "keywords")
         statement = (
             select(Exhibit)
             .options(selectinload(keywords))
