@@ -319,11 +319,14 @@ def _keywords_by_name(
 
 
 def _import_key(command: CreateExhibitCommand) -> ExhibitKey:
-    return (command.hall_name.strip(), command.title.strip(), command.start_date)
+    return _exhibit_key(command.hall_name, command.title, command.start_date)
+
+
+def _exhibit_key(hall_name: str, title: str, start_date: date | None) -> ExhibitKey:
+    return (hall_name.strip(), title.strip(), start_date)
 
 
 def _sourced_key(exhibit: SourcedExhibit) -> ExhibitKey | None:
-    """_import_key 와 같은 기준이다. 값이 잘못된 전시는 거르지 않고 오류로 보여 준다."""
     if exhibit.place_name is None or exhibit.title is None:
         return None
     try:
@@ -334,4 +337,4 @@ def _sourced_key(exhibit: SourcedExhibit) -> ExhibitKey | None:
         )
     except ValueError:
         return None
-    return (exhibit.place_name.strip(), exhibit.title.strip(), start_date)
+    return _exhibit_key(exhibit.place_name, exhibit.title, start_date)
