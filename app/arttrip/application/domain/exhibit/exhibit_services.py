@@ -197,8 +197,6 @@ def to_exhibit_summary(
         hall=ExhibitHallSummary(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
-            country_code=exhibit.hall.country_code,
         ),
         is_favorite=is_favorite,
-        genres=exhibit.keyword_names(KeywordType.GENRE),
     )

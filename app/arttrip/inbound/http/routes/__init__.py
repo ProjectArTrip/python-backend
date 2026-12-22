@@ -29,8 +29,12 @@ root_router.include_router(
     tags=["onboarding"],
     include_in_schema=False,
 )
-root_router.include_router(users.router, prefix="/users", tags=["users"])
-root_router.include_router(keywords.router, prefix="/keywords", tags=["keywords"])
+root_router.include_router(
+    users.router, prefix="/users", tags=["users"], include_in_schema=False
+)
+root_router.include_router(
+    keywords.router, prefix="/keywords", tags=["keywords"], include_in_schema=False
+)
 root_router.include_router(exhibits.router, prefix="/exhibits", tags=["exhibits"])
 root_router.include_router(
     artist_applications.router,
@@ -43,8 +47,11 @@ root_router.include_router(
     notifications.router,
     prefix="/users/me/notifications",
     tags=["notifications"],
+    include_in_schema=False,
 )
-root_router.include_router(favorites.router, prefix="/favorites", tags=["favorites"])
+root_router.include_router(
+    favorites.router, prefix="/favorites", tags=["favorites"], include_in_schema=False
+)
 root_router.include_router(home.router, prefix="/home", tags=["home"])
 root_router.include_router(
     recent_exhibits.router,
@@ -59,11 +66,14 @@ root_router.include_router(
     tags=["curations"],
     include_in_schema=False,
 )
-root_router.include_router(web_auth.router, prefix="/oauth2", tags=["auth"])
+root_router.include_router(
+    web_auth.router, prefix="/oauth2", tags=["auth"], include_in_schema=False
+)
 root_router.include_router(
     search_history.router,
     prefix="/users/me/searchHistory",
     tags=["searchHistory"],
+    include_in_schema=False,
 )
 root_router.include_router(
     artist_exhibits.router,

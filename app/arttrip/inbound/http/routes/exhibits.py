@@ -43,7 +43,7 @@ from arttrip.inbound.http.schemas.exhibits import (
 router = APIRouter()
 
 
-@router.get("/countries", response_model=CountryListResponse)
+@router.get("/countries", response_model=CountryListResponse, include_in_schema=False)
 def list_countries(use_case: ListOverseasCountriesUseCaseDep) -> CountryListResponse:
     return CountryListResponse(
         countries=[
@@ -53,7 +53,7 @@ def list_countries(use_case: ListOverseasCountriesUseCaseDep) -> CountryListResp
     )
 
 
-@router.get("/regions", response_model=RegionListResponse)
+@router.get("/regions", response_model=RegionListResponse, include_in_schema=False)
 def list_regions(use_case: ListDomesticRegionsUseCaseDep) -> RegionListResponse:
     return RegionListResponse(
         regions=[
@@ -66,6 +66,7 @@ def list_regions(use_case: ListDomesticRegionsUseCaseDep) -> RegionListResponse:
 @router.get(
     "/{exhibit_id}",
     response_model=ExhibitDetailResponse,
+    include_in_schema=False,
     responses=error_responses(*AUTHENTICATION_ERRORS, ExhibitError.not_found),
 )
 def get_exhibit(
@@ -158,10 +159,8 @@ def to_exhibit_summary_response(exhibit: ExhibitSummary) -> ExhibitSummaryRespon
         hall=ExhibitHallSummaryResponse(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
-            country_code=exhibit.hall.country_code,
         ),
         is_favorite=exhibit.is_favorite,
-        genres=list(exhibit.genres),
     )
 
 

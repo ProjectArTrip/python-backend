@@ -21,11 +21,13 @@ admin_router.include_router(
     admin_exhibit_imports.router,
     prefix="/exhibits",
     tags=["adminExhibits"],
+    include_in_schema=False,
 )
 admin_router.include_router(
     admin_exhibits.router,
     prefix="/exhibits",
     tags=["adminExhibits"],
+    include_in_schema=False,
 )
 
 admin_router.include_router(

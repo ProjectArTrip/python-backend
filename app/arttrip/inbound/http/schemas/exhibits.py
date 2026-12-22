@@ -29,7 +29,6 @@ class ExhibitHallResponse(ApiModel):
 class ExhibitHallSummaryResponse(ApiModel):
     name: str
     region: str
-    country_code: str
 
 
 class ExhibitDetailResponse(ApiModel):
@@ -55,7 +54,6 @@ class ExhibitSummaryResponse(ApiModel):
     end_date: date | None
     hall: ExhibitHallSummaryResponse
     is_favorite: bool
-    genres: list[str]
 
 
 class ExhibitListResponse(ApiModel):
@@ -88,7 +86,6 @@ class RegionListResponse(ApiModel):
 
 
 class ExhibitListParams(ApiModel):
-    # 요청 이름은 필드명의 camelCase(startDate, countryCode, genreIds ...)다
     cursor: str | None = Field(default=None, max_length=CURSOR_MAX_LENGTH)
     sort: ExhibitListSort = ExhibitListSort.POPULAR
     size: PageSize = DEFAULT_PAGE_SIZE
