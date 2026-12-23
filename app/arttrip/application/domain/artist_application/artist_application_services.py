@@ -138,7 +138,7 @@ class ApproveArtistApplicationService(ApproveArtistApplicationUseCase):
         now = datetime.now(UTC)
 
         with self._uow as uow:
-            application = _load(uow, command.application_id)
+            application = _load_for_review(uow, command.application_id)
             application.approve(reviewer_id=command.reviewer_id, now=now)
 
             applicant = uow.users.find_by_id(application.user_id)
@@ -148,13 +148,7 @@ class ApproveArtistApplicationService(ApproveArtistApplicationUseCase):
             applicant.become_artist(now=now)
 
             uow.artists.add(
-                Artist.register(
-                    name=applicant.nickname,
-                    profile_image_key=None,
-                    user_id=application.user_id,
-                    genres=(),
-                    now=now,
-                )
+                Artist.register(user_id=application.user_id, genres=(), now=now)
             )
 
             uow.notifications.add_all(
@@ -178,7 +172,7 @@ class RejectArtistApplicationService(RejectArtistApplicationUseCase):
     ) -> ArtistApplicationView:
         now = datetime.now(UTC)
         with self._uow as uow:
-            application = _load(uow, command.application_id)
+            application = _load_for_review(uow, command.application_id)
             application.reject(
                 reviewer_id=command.reviewer_id,
                 reason=command.reason,
@@ -209,6 +203,13 @@ def to_view(application: ArtistApplication) -> ArtistApplicationView:
         submitted_at=application.submitted_at,
         reviewed_at=application.reviewed_at,
     )
+
+
+def _load_for_review(uow: UnitOfWork, application_id: int) -> ArtistApplication:
+    application = uow.artist_applications.find_by_id_for_update(application_id)
+    if application is None:
+        raise ArtistApplicationError.not_found()
+    return application
 
 
 def _load(uow: UnitOfWork, application_id: int) -> ArtistApplication:

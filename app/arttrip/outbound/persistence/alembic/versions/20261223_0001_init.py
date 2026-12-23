@@ -427,9 +427,7 @@ def upgrade() -> None:
     op.create_table(
         "artist",
         sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
-        sa.Column("name", sa.String(length=255), nullable=False),
-        sa.Column("profile_image_key", sa.String(length=255), nullable=True),
-        sa.Column("user_id", sa.Integer(), nullable=True),
+        sa.Column("user_id", sa.Integer(), nullable=False),
         sa.Column(
             "created_at",
             postgresql.TIMESTAMP(timezone=True, precision=6),

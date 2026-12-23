@@ -3,7 +3,6 @@ from sqlalchemy import (
     ForeignKey,
     Identity,
     Integer,
-    String,
     Table,
     UniqueConstraint,
 )
@@ -18,9 +17,7 @@ artist_table = Table(
     "artist",
     mapper_registry.metadata,
     Column("id", Integer, Identity(always=False), primary_key=True),
-    Column("name", String(255), nullable=False),
-    Column("profile_image_key", String(255), nullable=True),
-    Column("user_id", Integer, ForeignKey("users.id"), nullable=True, unique=True),
+    Column("user_id", Integer, ForeignKey("users.id"), nullable=False, unique=True),
     created_at_column(nullable=False),
 )
 

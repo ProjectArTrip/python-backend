@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from collections.abc import Collection
 
 from arttrip.application.domain.auth.social_provider import SocialProvider
 from arttrip.application.domain.user.role import UserRole
@@ -18,6 +19,10 @@ class UserPort(ABC):
 
     @abstractmethod
     def find_by_id(self, user_id: int) -> User | None:
+        pass
+
+    @abstractmethod
+    def find_by_ids(self, user_ids: Collection[int]) -> list[User]:
         pass
 
     @abstractmethod

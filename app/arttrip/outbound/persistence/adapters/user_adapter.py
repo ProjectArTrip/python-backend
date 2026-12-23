@@ -1,3 +1,5 @@
+from collections.abc import Collection
+
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
@@ -48,6 +50,10 @@ class UserAdapter(UserPort):
 
     def find_by_id(self, user_id: int) -> User | None:
         return self._session.get(User, user_id)
+
+    def find_by_ids(self, user_ids: Collection[int]) -> list[User]:
+        statement = select(User).where(users_table.c.id.in_(user_ids))
+        return list(self._session.scalars(statement).all())
 
     def find_by_id_for_update(self, user_id: int) -> User | None:
         return self._session.get(User, user_id, with_for_update=True)
