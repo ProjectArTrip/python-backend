@@ -112,7 +112,7 @@ class ListHomeExhibitHallsService(ListHomeExhibitHallsUseCase):
         today = to_service_date(datetime.now(UTC))
         with self._uow as uow:
             rows = uow.exhibit_halls.list_halls_with_ongoing(
-                today=today, keyword=None, offset=0, limit=self._size
+                today=today, limit=self._size
             )
             return tuple(
                 to_exhibit_hall_search_item(hall, count, self._storage)

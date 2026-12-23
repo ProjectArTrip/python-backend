@@ -1,7 +1,7 @@
 from collections.abc import Collection
 from datetime import date
 
-from sqlalchemy import ColumnElement, distinct, func, or_, select
+from sqlalchemy import ColumnElement, and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
@@ -35,16 +35,33 @@ class ExhibitHallAdapter(ExhibitHallPort):
         return list(self._session.scalars(statement).all())
 
     def list_halls_with_ongoing(
-        self, *, today: date, keyword: str | None, offset: int, limit: int
+        self, *, today: date, limit: int
     ) -> list[tuple[ExhibitHall, int]]:
         ongoing_count = func.count(exhibit_table.c.id).label("ongoing_count")
         statement = (
             select(ExhibitHall, ongoing_count)
-            .join(
-                exhibit_table,
-                exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
-            )
-            .where(*_ongoing_hall_conditions(today, keyword))
+            .join(exhibit_table, _is_ongoing_in_hall(today))
+            .where(*_hall_conditions(keyword=None, region=None))
+            .group_by(exhibit_hall_table.c.id)
+            .order_by(ongoing_count.desc(), exhibit_hall_table.c.id.asc())
+            .limit(limit)
+        )
+        return [(hall, count) for hall, count in self._session.execute(statement)]
+
+    def list_halls(
+        self,
+        *,
+        today: date,
+        keyword: str | None,
+        region: str | None,
+        offset: int,
+        limit: int,
+    ) -> list[tuple[ExhibitHall, int]]:
+        ongoing_count = func.count(exhibit_table.c.id).label("ongoing_count")
+        statement = (
+            select(ExhibitHall, ongoing_count)
+            .outerjoin(exhibit_table, _is_ongoing_in_hall(today))
+            .where(*_hall_conditions(keyword=keyword, region=region))
             .group_by(exhibit_hall_table.c.id)
             .order_by(ongoing_count.desc(), exhibit_hall_table.c.id.asc())
             .offset(offset)
@@ -52,26 +69,23 @@ class ExhibitHallAdapter(ExhibitHallPort):
         )
         return [(hall, count) for hall, count in self._session.execute(statement)]
 
-    def count_halls_with_ongoing(self, *, today: date, keyword: str | None) -> int:
+    def count_halls(self, *, keyword: str | None, region: str | None) -> int:
         statement = (
-            select(func.count(distinct(exhibit_hall_table.c.id)))
+            select(func.count())
             .select_from(exhibit_hall_table)
-            .join(
-                exhibit_table,
-                exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
-            )
-            .where(*_ongoing_hall_conditions(today, keyword))
+            .where(*_hall_conditions(keyword=keyword, region=region))
         )
         return self._session.scalar(statement) or 0
 
 
-def _ongoing_hall_conditions(
-    today: date, keyword: str | None
+def _hall_conditions(
+    *, keyword: str | None, region: str | None
 ) -> list[ColumnElement[bool]]:
-    conditions = build_exhibit_conditions(
-        ExhibitFilter(period_start=today, period_end=today)
-    )
-    conditions.append(exhibit_hall_table.c.country_code == DEFAULT_COUNTRY_CODE)
+    conditions: list[ColumnElement[bool]] = [
+        exhibit_hall_table.c.country_code == DEFAULT_COUNTRY_CODE
+    ]
+    if region is not None:
+        conditions.append(exhibit_hall_table.c.region == region)
     if keyword is not None:
         conditions.append(
             or_(
@@ -80,3 +94,10 @@ def _ongoing_hall_conditions(
             )
         )
     return conditions
+
+
+def _is_ongoing_in_hall(today: date) -> ColumnElement[bool]:
+    return and_(
+        exhibit_table.c.exhibit_hall_id == exhibit_hall_table.c.id,
+        *build_exhibit_conditions(ExhibitFilter(period_start=today, period_end=today)),
+    )

@@ -10,6 +10,7 @@ from arttrip.bootstrap.wiring.auth import wire_auth
 from arttrip.bootstrap.wiring.banner import wire_banner
 from arttrip.bootstrap.wiring.curation import wire_curation
 from arttrip.bootstrap.wiring.exhibit import wire_exhibit
+from arttrip.bootstrap.wiring.exhibit_hall import wire_exhibit_hall
 from arttrip.bootstrap.wiring.favorite import wire_favorite
 from arttrip.bootstrap.wiring.home import wire_home
 from arttrip.bootstrap.wiring.keyword import wire_keyword
@@ -59,4 +60,5 @@ def wire(app: FastAPI) -> None:
     wire_search_history(overrides)
     wire_review(overrides)
     wire_banner(overrides)
+    wire_exhibit_hall(overrides)
     _assert_all_provided(app)

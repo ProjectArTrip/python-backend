@@ -22,12 +22,13 @@ class SearchExhibitHallsService(SearchExhibitHallsUseCase):
     ) -> OffsetPage[ExhibitHallSearchItem]:
         today = to_service_date(datetime.now(UTC))
         with self._uow as uow:
-            total = uow.exhibit_halls.count_halls_with_ongoing(
-                today=today, keyword=query.keyword
+            total = uow.exhibit_halls.count_halls(
+                keyword=query.keyword, region=query.region
             )
-            rows = uow.exhibit_halls.list_halls_with_ongoing(
+            rows = uow.exhibit_halls.list_halls(
                 today=today,
                 keyword=query.keyword,
+                region=query.region,
                 offset=query.paging.offset,
                 limit=query.paging.size,
             )
@@ -56,4 +57,5 @@ def to_exhibit_hall_search_item(
         image_url=(
             storage.public_url(hall.image_key) if hall.image_key is not None else None
         ),
+        hall_type=hall.hall_type,
     )
