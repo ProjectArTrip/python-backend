@@ -7,6 +7,8 @@ from arttrip.application.domain.user.user import User
 from arttrip.application.port.output.user_port import UserPort
 from arttrip.outbound.persistence.models import (
     artist_application_table,
+    artist_keyword_table,
+    artist_table,
     favorite_table,
     push_delivery_table,
     recent_exhibit_table,
@@ -74,6 +76,16 @@ class UserAdapter(UserPort):
                 review_image_table.c.review_id.in_(user_reviews)
             )
         )
+
+        user_artists = select(artist_table.c.id).where(
+            artist_table.c.user_id == user_id
+        )
+        self._session.execute(
+            delete(artist_keyword_table).where(
+                artist_keyword_table.c.artist_id.in_(user_artists)
+            )
+        )
+
         owned_tables = (
             push_delivery_table,
             review_table,
@@ -84,6 +96,7 @@ class UserAdapter(UserPort):
             user_keyword_table,
             artist_application_table,
             social_accounts_table,
+            artist_table,
         )
         for table in owned_tables:
             self._session.execute(delete(table).where(table.c.user_id == user_id))

@@ -17,3 +17,6 @@ class ArtistAdapter(ArtistPort):
             .limit(limit)
         )
         return list(self._session.scalars(statement))
+
+    def add(self, artist: Artist) -> None:
+        self._session.add(artist)
