@@ -5,6 +5,10 @@ from arttrip.inbound.http.dependencies.keyword import (
     ListKeywordsUseCaseDep,
     ListRecommendedKeywordsUseCaseDep,
 )
+from arttrip.inbound.http.docs.keyword import (
+    LIST_KEYWORD_DESCRIPTION,
+    LIST_KEYWORD_SUMMARY,
+)
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.schemas.keywords import KeywordListResponse, KeywordResponse
 
@@ -13,6 +17,8 @@ router = APIRouter()
 
 @router.get(
     "",
+    summary=LIST_KEYWORD_SUMMARY,
+    description=LIST_KEYWORD_DESCRIPTION,
     response_model=KeywordListResponse,
 )
 def list_keywords(use_case: ListKeywordsUseCaseDep) -> KeywordListResponse:

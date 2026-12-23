@@ -1,12 +1,9 @@
 from datetime import date
 
-from sqlalchemy import ColumnElement, Select, exists, or_, select
+from sqlalchemy import ColumnElement, exists, or_, select
 
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 from arttrip.outbound.persistence.models import (
-    country_alias_table,
-    country_table,
     exhibit_hall_table,
     exhibit_keyword_table,
     exhibit_table,
@@ -23,20 +20,10 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
         conditions.append(exhibit_table.c.end_date >= criteria.period_start)
 
     hall_conditions: list[ColumnElement[bool]] = []
-    if criteria.domestic is True:
-        hall_conditions.append(
-            exhibit_hall_table.c.country_code == DEFAULT_COUNTRY_CODE
-        )
-    if criteria.domestic is False:
-        hall_conditions.append(
-            exhibit_hall_table.c.country_code != DEFAULT_COUNTRY_CODE
-        )
-    if criteria.country_code is not None:
-        hall_conditions.append(
-            exhibit_hall_table.c.country_code == criteria.country_code
-        )
     if criteria.regions:
         hall_conditions.append(exhibit_hall_table.c.region.in_(criteria.regions))
+    if criteria.cities:
+        hall_conditions.append(exhibit_hall_table.c.sigungu.in_(criteria.cities))
     if hall_conditions:
         conditions.append(_hall_matches(*hall_conditions))
 
@@ -55,9 +42,7 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
                     or_(
                         exhibit_hall_table.c.name.icontains(text, autoescape=True),
                         exhibit_hall_table.c.region.icontains(text, autoescape=True),
-                        exhibit_hall_table.c.country_code.in_(
-                            _country_codes_named_like(text)
-                        ),
+                        exhibit_hall_table.c.sigungu.icontains(text, autoescape=True),
                     )
                 ),
                 has_keyword(
@@ -88,14 +73,4 @@ def _hall_matches(*hall_conditions: ColumnElement[bool]) -> ColumnElement[bool]:
 def has_keyword(keyword_condition: ColumnElement[bool]) -> ColumnElement[bool]:
     return exists().where(
         exhibit_keyword_table.c.exhibit_id == exhibit_table.c.id, keyword_condition
-    )
-
-
-def _country_codes_named_like(text: str) -> Select[tuple[str]]:
-    alias_matches = exists().where(
-        country_alias_table.c.country_id == country_table.c.id,
-        country_alias_table.c.name.icontains(text, autoescape=True),
-    )
-    return select(country_table.c.code).where(
-        or_(country_table.c.name.icontains(text, autoescape=True), alias_matches)
     )

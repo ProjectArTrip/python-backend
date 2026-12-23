@@ -6,21 +6,17 @@ from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStat
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
-from arttrip.application.domain.location.country import (
-    DEFAULT_COUNTRY_CODE,
-    Country,
-)
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
 )
 from arttrip.application.port.output.unit_of_work import UnitOfWork
 
 
-def new_hall(command: CreateExhibitCommand, *, country_code: str) -> ExhibitHall:
+def new_hall(command: CreateExhibitCommand) -> ExhibitHall:
     return ExhibitHall.create(
         name=command.hall_name.strip(),
-        country_code=country_code,
         region=command.region,
+        sigungu=command.city,
         address=command.address,
         opening_hours=command.opening_hours,
         phone=command.phone,
@@ -51,13 +47,11 @@ def new_exhibit(
     )
 
 
-def revise_hall(
-    hall: ExhibitHall, command: CreateExhibitCommand, *, country_code: str
-) -> None:
+def revise_hall(hall: ExhibitHall, command: CreateExhibitCommand) -> None:
     hall.revise(
         name=command.hall_name.strip(),
-        country_code=country_code,
         region=command.region,
+        sigungu=command.city,
         address=command.address,
         opening_hours=command.opening_hours,
         phone=command.phone,
@@ -76,15 +70,3 @@ def find_keywords(
     if {keyword.normalized_name for keyword in found} != wanted:
         raise ExhibitError.unknown_keyword()
     return found
-
-
-def resolve_country(uow: UnitOfWork, *, name: str, is_domestic: bool | None) -> Country:
-    if is_domestic:
-        country = uow.locations.find_country_by_code(DEFAULT_COUNTRY_CODE)
-    else:
-        country = uow.locations.find_country_by_name(name)
-    if country is None:
-        raise ExhibitError.unknown_country()
-    if is_domestic is False and country.is_domestic:
-        raise ExhibitError.domestic_mismatch()
-    return country

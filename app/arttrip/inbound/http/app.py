@@ -23,7 +23,7 @@ def create_app(
         title="Artrip Swagger API",
         lifespan=lifespan,
         docs_url="/docs" if docs_enabled else None,
-        redoc_url=None,
+        redoc_url="/redoc" if docs_enabled else None,
         openapi_url="/openapi.json" if docs_enabled else None,
     )
 

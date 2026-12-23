@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
-from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 from arttrip.application.port.output.exhibit_hall_port import ExhibitHallPort
 from arttrip.outbound.persistence.exhibit_conditions import build_exhibit_conditions
 from arttrip.outbound.persistence.models import exhibit_hall_table, exhibit_table
@@ -81,9 +80,7 @@ class ExhibitHallAdapter(ExhibitHallPort):
 def _hall_conditions(
     *, keyword: str | None, region: str | None
 ) -> list[ColumnElement[bool]]:
-    conditions: list[ColumnElement[bool]] = [
-        exhibit_hall_table.c.country_code == DEFAULT_COUNTRY_CODE
-    ]
+    conditions: list[ColumnElement[bool]] = []
     if region is not None:
         conditions.append(exhibit_hall_table.c.region == region)
     if keyword is not None:

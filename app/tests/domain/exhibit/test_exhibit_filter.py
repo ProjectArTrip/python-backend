@@ -24,21 +24,3 @@ class TestExhibitFilter:
 
         # then
         assert criteria.period_start == criteria.period_end
-
-    def test_해외_조회에_지역입력_시_예외(self) -> None:
-        # given
-        # when
-        with pytest.raises(DomainException) as raised:
-            ExhibitFilter(domestic=False, regions=frozenset({"서울"}))
-
-        # then
-        assert raised.value.code == "EXHIBIT_REGION_REQUIRES_DOMESTIC"
-
-    def test_국내_조회에_해외_국가_선택_시_예외(self) -> None:
-        # given
-        # when
-        with pytest.raises(DomainException) as raised:
-            ExhibitFilter(domestic=True, country_code="JP")
-
-        # then
-        assert raised.value.code == "EXHIBIT_COUNTRY_CONFLICTS_WITH_DOMESTIC"

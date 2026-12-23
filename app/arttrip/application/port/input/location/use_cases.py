@@ -1,12 +1,6 @@
 from abc import ABC, abstractmethod
 
-from arttrip.application.port.input.location.results import CountryView, RegionView
-
-
-class ListOverseasCountriesUseCase(ABC):
-    @abstractmethod
-    def list_overseas_countries(self) -> list[CountryView]:
-        pass
+from arttrip.application.port.input.location.results import RegionView
 
 
 class ListDomesticRegionsUseCase(ABC):

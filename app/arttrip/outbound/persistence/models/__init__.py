@@ -7,10 +7,6 @@ from arttrip.outbound.persistence.models.artist_application import (
 )
 from arttrip.outbound.persistence.models.banned_word import banned_word_table
 from arttrip.outbound.persistence.models.banner import banner_table
-from arttrip.outbound.persistence.models.country import (
-    country_alias_table,
-    country_table,
-)
 from arttrip.outbound.persistence.models.curation import (
     curation_exhibit_table,
     curation_table,
@@ -48,8 +44,6 @@ from arttrip.outbound.persistence.models.user_notice import user_notice_table
 __all__ = [
     "artist_application_table",
     "banned_word_table",
-    "country_table",
-    "country_alias_table",
     "curation_exhibit_table",
     "curation_table",
     "exhibit_hall_table",

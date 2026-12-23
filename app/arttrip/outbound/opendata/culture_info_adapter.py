@@ -24,7 +24,6 @@ CULTURE_INFO_SOURCE: Final = "CULTURE_INFO"
 EXHIBIT_REALM_CODE: Final = "D000"
 SUCCESS_RESULT_CODE: Final = "00"
 SOURCE_DATE_FORMAT: Final = "%Y%m%d"
-DOMESTIC_COUNTRY_NAME: Final = "한국"
 REGION_BY_AREA: Final = {
     "서울": "서울",
     "경기": "경기",
@@ -153,8 +152,8 @@ def _to_sourced(seq: str, item: Element) -> SourcedExhibit:
         start_date=_to_iso_date(_text(item, "startDate")),
         end_date=_to_iso_date(_text(item, "endDate")),
         place_name=_text(item, "place"),
-        country=DOMESTIC_COUNTRY_NAME,
         region=None if area is None else REGION_BY_AREA.get(area, area),
+        city=_text(item, "sigungu"),
         address=None,
         phone=None,
         latitude=_text(item, "gpsY"),

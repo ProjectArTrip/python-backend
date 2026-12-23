@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.domain.exhibit.exhibit import Exhibit
@@ -72,35 +72,25 @@ class ListExhibitsService(ListExhibitsUseCase):
         today = to_service_date(datetime.now(UTC))
 
         with self._uow as uow:
-            _ensure_known_location(
-                uow,
-                country_code=query.criteria.country_code,
-                regions=query.criteria.regions,
-            )
+            _ensure_known_regions(uow, query.criteria.regions)
             rows = uow.exhibits.list_page(
                 criteria=query.criteria,
+                today=today,
                 sort=query.sort,
                 cursor=query.cursor,
                 limit=query.size + 1,
             )
             page = rows[: query.size]
-            page_exhibits = [exhibit for exhibit, _ in page]
-            favorite_ids = uow.favorites.find_exhibit_ids(
-                user_id=query.user_id,
-                exhibit_ids=[e.id for e in page_exhibits if e.id is not None],
-            )
-            items = tuple(
-                to_exhibit_summary(
-                    exhibit,
-                    status=exhibit.status_on(today=today, policy=self._status_policy),
-                    is_favorite=exhibit.id in favorite_ids,
-                )
-                for exhibit in page_exhibits
-            )
-            next_cursor = page[-1][1] if len(rows) > query.size else None
-            total_count = uow.exhibits.count(criteria=query.criteria)
             return ExhibitPage(
-                items=items, next_cursor=next_cursor, total_count=total_count
+                items=to_exhibit_summaries(
+                    uow,
+                    [exhibit for exhibit, _ in page],
+                    query.user_id,
+                    today,
+                    self._status_policy,
+                ),
+                next_cursor=page[-1][1] if len(rows) > query.size else None,
+                total_count=uow.exhibits.count(criteria=query.criteria, today=today),
             )
 
 
@@ -170,7 +160,7 @@ def _to_detail(
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
             region=hall.region,
-            country_code=hall.country_code,
+            city=hall.sigungu,
             latitude=hall.latitude,
             longitude=hall.longitude,
         ),
@@ -195,18 +185,35 @@ def to_exhibit_summary(
         hall=ExhibitHallSummary(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
+            city=exhibit.hall.sigungu,
         ),
         is_favorite=is_favorite,
     )
 
 
-def _ensure_known_location(
-    uow: UnitOfWork, *, country_code: str | None, regions: frozenset[str]
-) -> None:
+def _ensure_known_regions(uow: UnitOfWork, regions: frozenset[str]) -> None:
     if regions - {known.name for known in uow.locations.list_regions()}:
         raise ExhibitError.unknown_region()
-    if (
-        country_code is not None
-        and uow.locations.find_country_by_code(country_code) is None
-    ):
-        raise ExhibitError.unknown_country()
+
+
+def to_exhibit_summaries(
+    uow: UnitOfWork,
+    exhibits: list[Exhibit],
+    user_id: int | None,
+    today: date,
+    status_policy: ExhibitStatusPolicy,
+) -> tuple[ExhibitSummary, ...]:
+    favorite_ids: set[int] = set()
+    if user_id is not None:
+        favorite_ids = uow.favorites.find_exhibit_ids(
+            user_id=user_id,
+            exhibit_ids=[e.id for e in exhibits if e.id is not None],
+        )
+    return tuple(
+        to_exhibit_summary(
+            exhibit,
+            status=exhibit.status_on(today=today, policy=status_policy),
+            is_favorite=exhibit.id in favorite_ids,
+        )
+        for exhibit in exhibits
+    )

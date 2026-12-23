@@ -31,8 +31,8 @@ EXHIBIT_COLUMNS: Final[dict[str, str]] = {
     "설명": "description",
     "전시 시작": "start_date",
     "전시 종료": "end_date",
-    "국가*": "country",
     "지역*": "region",
+    "시군구": "city",
     "장소(건물명)*": "exhibit_hall_name",
     "장르": "genres",
     "전시 스타일": "styles",
@@ -44,7 +44,7 @@ EXHIBIT_COLUMNS: Final[dict[str, str]] = {
     "영업시간": "opening_hours",
     "주소": "address",
 }
-GUIDE_COLUMNS: Final = ("국가", "국내 지역", "장르", "전시 스타일")
+GUIDE_COLUMNS: Final = ("국내 지역", "장르", "전시 스타일")
 FORMULA_DATA_TYPE: Final = "f"
 HEADER_ROW_NUMBER: Final = 1
 
@@ -72,7 +72,6 @@ def build_import_template(guide: ExhibitImportGuide) -> bytes:
     guide_sheet = workbook.create_sheet(GUIDE_SHEET_TITLE)
     guide_sheet.append(list(GUIDE_COLUMNS))
     guide_rows = zip_longest(
-        guide.country_names,
         guide.region_names,
         guide.genre_names,
         guide.style_names,

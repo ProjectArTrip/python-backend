@@ -17,7 +17,7 @@ class ExhibitHallView:
     opening_hours: str | None
     closed_days: str | None
     region: str
-    country_code: str
+    city: str | None
     latitude: Decimal
     longitude: Decimal
 
@@ -26,6 +26,7 @@ class ExhibitHallView:
 class ExhibitHallSummary:
     name: str
     region: str
+    city: str | None
 
 
 @dataclass(frozen=True)
@@ -61,8 +62,8 @@ class ExhibitSearchItem:
     title: str | None
     start_date: date | None
     end_date: date | None
-    country_name: str
     region: str
+    city: str | None
     genres: tuple[str, ...]
     status: ExhibitStatus
     hall_name: str
@@ -80,21 +81,19 @@ class ManagedExhibit:
     status: ExhibitStatus
     hall_id: int
     hall_name: str
-    country_name: str
     region: str
+    city: str | None
     address: str | None
     opening_hours: str | None
     phone: str | None
     latitude: Decimal
     longitude: Decimal
-    is_domestic: bool
     genres: tuple[str, ...]
     styles: tuple[str, ...]
 
 
 @dataclass(frozen=True)
 class ExhibitImportGuide:
-    country_names: tuple[str, ...]
     region_names: tuple[str, ...]
     genre_names: tuple[str, ...]
     style_names: tuple[str, ...]
@@ -110,7 +109,6 @@ class ExhibitImportIssue:
 @dataclass(frozen=True)
 class ExhibitImportCandidate:
     row: ExhibitImportRow
-    is_domestic: bool
 
 
 @dataclass(frozen=True)

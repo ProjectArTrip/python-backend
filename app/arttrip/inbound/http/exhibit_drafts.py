@@ -14,7 +14,6 @@ from arttrip.inbound.http.schemas.admin_exhibits import (
 LIST_FIELDS: Final = ("genres", "styles")
 LIST_SEPARATOR: Final = ","
 DRAFT_FIELD_BY_COMMAND_FIELD: Final = {
-    "country_name": "country",
     "genre_names": "genres",
     "style_names": "styles",
 }
@@ -72,8 +71,8 @@ def from_sourced(item: SourcedExhibit, *, row_number: int) -> ExhibitDraftRow:
             "start_date": item.start_date,
             "end_date": item.end_date,
             "exhibit_hall_name": item.place_name,
-            "country": item.country,
             "region": item.region,
+            "city": item.city,
             "address": item.address,
             "phone": item.phone,
             "latitude": item.latitude,

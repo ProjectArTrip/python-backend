@@ -52,9 +52,7 @@ ExhibitIdParam = Annotated[int, Path(gt=0)]
 @router.get(
     "",
     response_model=PageResponse[AdminExhibitListItemResponse],
-    responses=error_responses(
-        *ADMIN_ERRORS, ExhibitError.invalid_period, ExhibitError.unknown_country
-    ),
+    responses=error_responses(*ADMIN_ERRORS, ExhibitError.invalid_period),
 )
 def search_exhibits(
     use_case: SearchExhibitsUseCaseDep,
@@ -75,7 +73,6 @@ def search_exhibits(
                 statuses=frozenset(params.status or ()),
                 genre_names=frozenset(params.genre or ()),
             ),
-            country_name=params.country or None,
             sort=_SORT_FIELDS[params.sort],
             direction=params.direction,
             paging=PageRequest(page=params.page, size=params.size),
@@ -88,8 +85,8 @@ def search_exhibits(
                 exhibit_id=item.exhibit_id,
                 title=item.title,
                 exhibit_period=_format_period(item.start_date, item.end_date),
-                country=item.country_name,
                 region=item.region,
+                city=item.city,
                 genres=list(item.genres),
                 status=item.status,
                 hall_name=item.hall_name,
@@ -109,7 +106,6 @@ def search_exhibits(
         ExhibitError.invalid_schedule,
         ExhibitHallError.name_required,
         ExhibitHallError.invalid_coordinates,
-        ExhibitError.domestic_mismatch,
         ExhibitError.unknown_keyword,
         ExhibitError.duplicate,
     ),
@@ -143,14 +139,13 @@ def get_managed_exhibit(
         status=exhibit.status,
         exhibit_hall_id=exhibit.hall_id,
         exhibit_hall_name=exhibit.hall_name,
-        country=exhibit.country_name,
         region=exhibit.region,
+        city=exhibit.city,
         address=exhibit.address,
         opening_hours=exhibit.opening_hours,
         phone=exhibit.phone,
         latitude=float(exhibit.latitude),
         longitude=float(exhibit.longitude),
-        is_domestic=exhibit.is_domestic,
         genres=list(exhibit.genres),
         styles=list(exhibit.styles),
     )
@@ -166,9 +161,7 @@ def get_managed_exhibit(
         ExhibitError.invalid_schedule,
         ExhibitHallError.name_required,
         ExhibitHallError.invalid_coordinates,
-        ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,
-        ExhibitError.domestic_mismatch,
     ),
 )
 def update_exhibit(
@@ -186,8 +179,8 @@ def update_exhibit(
             start_date=body.start_date,
             end_date=body.end_date,
             hall_name=body.exhibit_hall_name,
-            country_name=body.country,
             region=body.region,
+            city=body.city,
             address=body.address,
             opening_hours=body.opening_hours,
             phone=body.phone,
@@ -195,7 +188,6 @@ def update_exhibit(
             longitude=body.longitude,
             genre_names=frozenset(body.genres),
             style_names=frozenset(body.styles),
-            is_domestic=body.is_domestic,
         )
     )
 
@@ -229,8 +221,8 @@ def to_list_item_response(item: ExhibitSearchItem) -> AdminExhibitListItemRespon
         exhibit_id=item.exhibit_id,
         title=item.title,
         exhibit_period=_format_period(item.start_date, item.end_date),
-        country=item.country_name,
         region=item.region,
+        city=item.city,
         genres=list(item.genres),
         status=item.status,
         hall_name=item.hall_name,
