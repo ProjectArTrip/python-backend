@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from arttrip.application.domain.exhibit.country import Country
-from arttrip.application.domain.exhibit.region import Region
+from arttrip.application.domain.location.country import Country
+from arttrip.application.domain.location.region import Region
 
 
 class LocationPort(ABC):

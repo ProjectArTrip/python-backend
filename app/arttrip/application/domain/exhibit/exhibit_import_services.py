@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Sequence
 
-from arttrip.application.domain.exhibit.country import Country
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_factory import (
     new_exhibit,
@@ -13,6 +12,7 @@ from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStat
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
+from arttrip.application.domain.location.country import Country
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
     ExhibitImportRow,

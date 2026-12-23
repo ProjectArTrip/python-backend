@@ -1,15 +1,15 @@
 from datetime import date
 
-from arttrip.application.domain.exhibit.country import Country
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
-from arttrip.application.domain.exhibit_hall.exhibit_hall import (
-    DEFAULT_COUNTRY_CODE,
-    ExhibitHall,
-)
+from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
+from arttrip.application.domain.location.country import (
+    DEFAULT_COUNTRY_CODE,
+    Country,
+)
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
 )
@@ -85,6 +85,6 @@ def resolve_country(uow: UnitOfWork, *, name: str, is_domestic: bool | None) -> 
         country = uow.locations.find_country_by_name(name)
     if country is None:
         raise ExhibitError.unknown_country()
-    if is_domestic is False:
-        country.ensure_overseas()
+    if is_domestic is False and country.is_domestic:
+        raise ExhibitError.domestic_mismatch()
     return country

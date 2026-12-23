@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, File, Path, UploadFile
+from fastapi import APIRouter, Path, UploadFile
 from fastapi.params import Form, Query
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
@@ -50,7 +50,6 @@ router = APIRouter()
 
 ExhibitIdParam = Annotated[int, Path(gt=0)]
 ReviewIdParam = Annotated[int, Path(gt=0)]
-ImagesPart = Annotated[list[UploadFile] | None, File()]
 
 REVIEW_INPUT_ERRORS = (
     ReviewError.invalid_content,

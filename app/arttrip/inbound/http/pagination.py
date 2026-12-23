@@ -12,7 +12,6 @@ PageSizeParam = Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)]
 ADMIN_MAX_PAGE_SIZE: Final = 100
 MAX_PAGE_INDEX: Final = 10_000
 PageIndexParam = Annotated[int, Query(ge=0, le=MAX_PAGE_INDEX)]
-AdminPageSizeParam = Annotated[int, Query(ge=1, le=ADMIN_MAX_PAGE_SIZE)]
 
 CursorId = Annotated[int | None, Field(gt=0)]
 PageSize = Annotated[int, Field(ge=1, le=MAX_PAGE_SIZE)]

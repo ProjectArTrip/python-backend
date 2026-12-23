@@ -1,8 +1,8 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from arttrip.application.domain.exhibit.country import Country
-from arttrip.application.domain.exhibit.region import Region
+from arttrip.application.domain.location.country import Country
+from arttrip.application.domain.location.region import Region
 from arttrip.application.port.output.location_port import LocationPort
 from arttrip.outbound.persistence.models import (
     country_alias_table,

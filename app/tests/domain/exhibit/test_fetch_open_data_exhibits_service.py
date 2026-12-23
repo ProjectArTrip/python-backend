@@ -4,12 +4,12 @@ from types import TracebackType
 from typing import Self
 from unittest.mock import Mock
 
-from arttrip.application.domain.exhibit.country import Country
 from arttrip.application.domain.exhibit.exhibit_import_services import (
     FetchOpenDataExhibitsService,
     ImportExhibitsService,
 )
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
+from arttrip.application.domain.location.country import Country
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
     ExhibitImportRow,

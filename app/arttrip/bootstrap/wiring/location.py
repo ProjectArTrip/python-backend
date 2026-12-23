@@ -1,6 +1,6 @@
 from fastapi import Request
 
-from arttrip.application.domain.exhibit.location_services import (
+from arttrip.application.domain.location.location_services import (
     ListDomesticRegionsService,
     ListOverseasCountriesService,
 )

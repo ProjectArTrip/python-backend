@@ -9,7 +9,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 
-from arttrip.application.domain.exhibit.country import Country
+from arttrip.application.domain.location.country import Country
 from arttrip.outbound.persistence.registry import mapper_registry
 from arttrip.outbound.persistence.timestamps import (
     created_at_column,

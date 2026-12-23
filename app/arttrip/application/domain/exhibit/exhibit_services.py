@@ -4,7 +4,6 @@ from arttrip.application.domain.exhibit.exceptions import ExhibitError
 from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
-from arttrip.application.domain.exhibit.location_services import ensure_known_location
 from arttrip.application.domain.exhibit.recent_exhibit import (
     get_recent_exhibit_retention_start,
 )
@@ -73,7 +72,7 @@ class ListExhibitsService(ListExhibitsUseCase):
         today = to_service_date(datetime.now(UTC))
 
         with self._uow as uow:
-            ensure_known_location(
+            _ensure_known_location(
                 uow,
                 country_code=query.criteria.country_code,
                 regions=query.criteria.regions,
@@ -199,3 +198,15 @@ def to_exhibit_summary(
         ),
         is_favorite=is_favorite,
     )
+
+
+def _ensure_known_location(
+    uow: UnitOfWork, *, country_code: str | None, regions: frozenset[str]
+) -> None:
+    if regions - {known.name for known in uow.locations.list_regions()}:
+        raise ExhibitError.unknown_region()
+    if (
+        country_code is not None
+        and uow.locations.find_country_by_code(country_code) is None
+    ):
+        raise ExhibitError.unknown_country()

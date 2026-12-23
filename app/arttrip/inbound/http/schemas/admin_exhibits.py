@@ -147,26 +147,6 @@ class ExhibitCreatedResponse(ApiModel):
     exhibit_id: int
 
 
-class ExhibitDraftResponse(ApiModel):
-    title: str
-    description: str | None
-    poster_url: str | None
-    ticket_url: str | None
-    start_date: date | None
-    end_date: date | None
-    exhibit_hall_name: str
-    country: str
-    region: str
-    address: str | None
-    opening_hours: str | None
-    phone: str | None
-    latitude: float
-    longitude: float
-    is_domestic: bool
-    genres: list[str]
-    styles: list[str]
-
-
 class ExhibitImportErrorResponse(ApiModel):
     row: int
     field: str | None

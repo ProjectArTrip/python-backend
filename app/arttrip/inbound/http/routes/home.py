@@ -11,12 +11,15 @@ from arttrip.inbound.http.dependencies.auth import OptionalUserDep
 from arttrip.inbound.http.dependencies.banner import ListHomeBannersUseCaseDep
 from arttrip.inbound.http.dependencies.home import (
     ListGenreExhibitsUseCaseDep,
+    ListHomeArtistsUseCaseDep,
     ListHomeExhibitHallsUseCaseDep,
     ListTodayExhibitsUseCaseDep,
 )
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.routes.exhibits import to_exhibit_summary_response
 from arttrip.inbound.http.schemas.home import (
+    HomeArtistListResponse,
+    HomeArtistResponse,
     HomeBannerListResponse,
     HomeBannerResponse,
     HomeExhibitHallListResponse,
@@ -89,6 +92,25 @@ def list_home_exhibit_halls(
                 image_url=exhibit_hall.image_url,
             )
             for exhibit_hall in exhibit_halls
+        ]
+    )
+
+
+@router.get(
+    "/artists",
+    response_model=HomeArtistListResponse,
+    responses=error_responses(ImageError.storage_unavailable),
+)
+def list_home_artists(use_case: ListHomeArtistsUseCaseDep) -> HomeArtistListResponse:
+    return HomeArtistListResponse(
+        artists=[
+            HomeArtistResponse(
+                artist_id=artist.artist_id,
+                name=artist.name,
+                genres=list(artist.genres),
+                profile_image_url=artist.profile_image_url,
+            )
+            for artist in use_case.list_home_artists()
         ]
     )
 

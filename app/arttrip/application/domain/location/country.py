@@ -1,5 +1,6 @@
-from arttrip.application.domain.exhibit.exceptions import ExhibitError
-from arttrip.application.domain.exhibit_hall.exhibit_hall import DEFAULT_COUNTRY_CODE
+from typing import Final
+
+DEFAULT_COUNTRY_CODE: Final = "KR"
 
 
 class Country:
@@ -18,7 +19,3 @@ class Country:
     @property
     def is_domestic(self) -> bool:
         return self.code == DEFAULT_COUNTRY_CODE
-
-    def ensure_overseas(self) -> None:
-        if self.is_domestic:
-            raise ExhibitError.domestic_mismatch()

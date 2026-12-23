@@ -1,8 +1,4 @@
-from typing import Final
-
-from psycopg.errors import UniqueViolation
 from sqlalchemy import exists, func, select
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from arttrip.application.domain.review.review import Review
@@ -14,8 +10,6 @@ from arttrip.application.port.output.review_port import (
 )
 from arttrip.outbound.persistence.integrity import translate_integrity_errors
 from arttrip.outbound.persistence.models import exhibit_table, review_table, users_table
-
-ONE_REVIEW_PER_EXHIBIT: Final = "uq_review_user_id_exhibit_id"
 
 
 class ReviewAdapter(ReviewPort):
@@ -99,11 +93,3 @@ class ReviewAdapter(ReviewPort):
             .where(review_table.c.user_id == user_id)
         )
         return self._session.scalar(statement) or 0
-
-
-def _violates(error: IntegrityError, constraint_name: str) -> bool:
-    cause = error.orig
-    return (
-        isinstance(cause, UniqueViolation)
-        and cause.diag.constraint_name == constraint_name
-    )

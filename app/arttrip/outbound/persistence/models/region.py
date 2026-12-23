@@ -8,7 +8,7 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 
-from arttrip.application.domain.exhibit.region import Region
+from arttrip.application.domain.location.region import Region
 from arttrip.outbound.persistence.registry import mapper_registry
 from arttrip.outbound.persistence.timestamps import (
     created_at_column,

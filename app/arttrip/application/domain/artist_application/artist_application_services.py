@@ -1,5 +1,6 @@
 from datetime import UTC, datetime
 
+from arttrip.application.domain.artist.artist import Artist
 from arttrip.application.domain.artist_application.artist_application import (
     ArtistApplication,
 )
@@ -143,7 +144,19 @@ class ApproveArtistApplicationService(ApproveArtistApplicationUseCase):
             applicant = uow.users.find_by_id(application.user_id)
             if applicant is None:
                 raise ArtistApplicationError.not_found()
+
             applicant.become_artist(now=now)
+
+            uow.artists.add(
+                Artist.register(
+                    name=applicant.nickname,
+                    profile_image_key=None,
+                    user_id=application.user_id,
+                    genres=(),
+                    now=now,
+                )
+            )
+
             uow.notifications.add_all(
                 [
                     Notification.artist_application_approved(
