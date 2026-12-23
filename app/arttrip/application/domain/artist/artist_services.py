@@ -21,6 +21,7 @@ def to_artist_summaries(
     return tuple(
         _to_artist_summary(artist, users[artist.user_id], genre_names, storage)
         for artist in artists
+        if artist.user_id in users
     )
 
 
