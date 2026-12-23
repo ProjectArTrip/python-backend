@@ -6,6 +6,7 @@ from arttrip.inbound.http.routes import (
     artist_exhibits,
     auth,
     curations,
+    exhibit_halls,
     exhibits,
     favorites,
     home,
@@ -58,6 +59,10 @@ root_router.include_router(
     prefix="/users/me/recentExhibits",
     tags=["exhibits"],
     include_in_schema=False,
+)
+
+root_router.include_router(
+    exhibit_halls.router, prefix="/exhibitHalls", tags=["exhibitHalls"]
 )
 
 root_router.include_router(
