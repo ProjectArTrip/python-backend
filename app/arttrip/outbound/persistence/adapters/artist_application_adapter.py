@@ -47,6 +47,11 @@ class ArtistApplicationAdapter(ArtistApplicationPort):
     def find_by_id(self, application_id: int) -> ArtistApplication | None:
         return self._session.get(ArtistApplication, application_id)
 
+    def find_by_id_for_update(self, application_id: int) -> ArtistApplication | None:
+        return self._session.get(
+            ArtistApplication, application_id, with_for_update=True
+        )
+
     def list_page(
         self,
         *,

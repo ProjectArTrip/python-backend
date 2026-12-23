@@ -1,8 +1,6 @@
 from datetime import UTC, datetime
 
-import pytest
 from arttrip.application.domain.artist.artist import Artist
-from arttrip.application.domain.artist.exceptions import ArtistError
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
 
@@ -11,16 +9,9 @@ GENRE = Keyword(id_=1, name="회화", keyword_type=KeywordType.GENRE)
 
 
 class TestArtist:
-    def test_공백뿐인_이름은_등록되지_않는다(self) -> None:
+    def test_같은_장르를_두_번_넘겨도_한_번만_등록된다(self) -> None:
         # when
-        with pytest.raises(ArtistError) as raised:
-            Artist.register(
-                name="   ",
-                profile_image_key=None,
-                user_id=None,
-                genres=[GENRE],
-                now=NOW,
-            )
+        artist = Artist.register(user_id=1, genres=[GENRE, GENRE], now=NOW)
 
         # then
-        assert raised.value.code == "ARTIST_NAME_REQUIRED"
+        assert [genre.keyword_id for genre in artist.genres] == [1]

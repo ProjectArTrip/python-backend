@@ -26,6 +26,10 @@ class ArtistApplicationPort(ABC):
         pass
 
     @abstractmethod
+    def find_by_id_for_update(self, application_id: int) -> ArtistApplication | None:
+        pass
+
+    @abstractmethod
     def list_page(
         self,
         *,
