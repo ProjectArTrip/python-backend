@@ -32,6 +32,7 @@ EXHIBIT_COLUMNS: Final[dict[str, str]] = {
     "전시 시작": "start_date",
     "전시 종료": "end_date",
     "지역*": "region",
+    "시도": "sido",
     "시군구": "city",
     "장소(건물명)*": "exhibit_hall_name",
     "장르": "genres",
