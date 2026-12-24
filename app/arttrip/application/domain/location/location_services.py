@@ -1,22 +1,8 @@
-from arttrip.application.port.input.location.results import CountryView, RegionView
+from arttrip.application.port.input.location.results import RegionView
 from arttrip.application.port.input.location.use_cases import (
     ListDomesticRegionsUseCase,
-    ListOverseasCountriesUseCase,
 )
 from arttrip.application.port.output.unit_of_work import UnitOfWork
-
-
-class ListOverseasCountriesService(ListOverseasCountriesUseCase):
-    def __init__(self, *, uow: UnitOfWork) -> None:
-        self._uow = uow
-
-    def list_overseas_countries(self) -> list[CountryView]:
-        with self._uow as uow:
-            return [
-                CountryView(code=country.code, name=country.name)
-                for country in uow.locations.list_countries()
-                if not country.is_domestic
-            ]
 
 
 class ListDomesticRegionsService(ListDomesticRegionsUseCase):

@@ -88,6 +88,8 @@ def list_home_exhibit_halls(
                 exhibit_hall_id=exhibit_hall.exhibit_hall_id,
                 name=exhibit_hall.name,
                 region=exhibit_hall.region,
+                sido=exhibit_hall.sido,
+                city=exhibit_hall.city,
                 ongoing_exhibit_count=exhibit_hall.ongoing_exhibit_count,
                 image_url=exhibit_hall.image_url,
             )

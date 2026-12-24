@@ -15,7 +15,7 @@ from arttrip.application.util.sort_direction import SortDirection
 
 @dataclass(frozen=True)
 class ListExhibitsQuery:
-    user_id: int
+    user_id: int | None
     criteria: ExhibitFilter
     sort: ExhibitListSort
     cursor: ExhibitListCursor | None
@@ -36,7 +36,6 @@ class ListRecentExhibitsQuery:
 @dataclass(frozen=True)
 class SearchExhibitsQuery:
     search: ExhibitSearch
-    country_name: str | None
     sort: ExhibitSortField
     direction: SortDirection
     paging: PageRequest

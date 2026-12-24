@@ -9,7 +9,6 @@ from arttrip.application.domain.exhibit.exhibit_import_services import (
     ImportExhibitsService,
 )
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
-from arttrip.application.domain.location.country import Country
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
     ExhibitImportRow,
@@ -21,7 +20,7 @@ from arttrip.application.port.output.exhibit_source_port import (
     SourcedExhibit,
     SourcedExhibitPage,
 )
-from arttrip.application.port.output.location_port import LocationPort
+from arttrip.application.port.output.keyword_port import KeywordPort
 from arttrip.application.port.output.unit_of_work import UnitOfWork
 
 
@@ -65,8 +64,9 @@ def sourced(external_id: str, *, title: str, start_date: str) -> SourcedExhibit:
         start_date=start_date,
         end_date=None,
         place_name="시립미술관",
-        country="한국",
         region="서울",
+        sido="서울",
+        city="마포구",
         address=None,
         phone=None,
         latitude=None,
@@ -75,7 +75,7 @@ def sourced(external_id: str, *, title: str, start_date: str) -> SourcedExhibit:
 
 
 def import_row(
-    row_number: int, *, title: str, country_name: str = "한국"
+    row_number: int, *, title: str, genre_names: frozenset[str] = frozenset()
 ) -> ExhibitImportRow:
     return ExhibitImportRow(
         row_number=row_number,
@@ -87,16 +87,16 @@ def import_row(
             start_date=date(2026, 12, 1),
             end_date=None,
             hall_name="시립미술관",
-            country_name=country_name,
             region="서울",
+            sido="서울",
+            city="마포구",
             address=None,
             opening_hours=None,
             phone=None,
             latitude=Decimal("37.5"),
             longitude=Decimal("127.0"),
-            genre_names=frozenset(),
+            genre_names=genre_names,
             style_names=frozenset(),
-            is_domestic=None,
         ),
     )
 
@@ -140,14 +140,12 @@ class TestImportExhibitsService:
         exhibits.find_existing_keys.return_value = {
             ("시립미술관", "등록됨", date(2026, 12, 1))
         }
-        locations = Mock(spec=LocationPort)
-        locations.map_countries_by_name.return_value = {
-            "한국": Country(id_=1, code="KR", name="한국", display_order=1)
-        }
+        keywords = Mock(spec=KeywordPort)
+        keywords.find_by_names.return_value = []
         exhibit_halls = Mock(spec=ExhibitHallPort)
         exhibit_halls.find_halls_by_names.return_value = []
         uow = ExhibitOnlyUnitOfWork(exhibits)
-        uow.locations = locations
+        uow.keywords = keywords
         uow.exhibit_halls = exhibit_halls
         service = ImportExhibitsService(
             uow=uow, status_policy=ExhibitStatusPolicy(ending_soon_days=7)
@@ -156,7 +154,7 @@ class TestImportExhibitsService:
         result = service.import_exhibits(
             [
                 import_row(1, title="새 전시"),
-                import_row(2, title="국가 오류", country_name="없는 나라"),
+                import_row(2, title="장르 오류", genre_names=frozenset({"없는 장르"})),
                 import_row(3, title="등록됨"),
                 import_row(4, title="새 전시"),
             ],

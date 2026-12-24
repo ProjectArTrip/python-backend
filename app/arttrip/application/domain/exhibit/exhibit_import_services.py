@@ -12,7 +12,6 @@ from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStat
 from arttrip.application.domain.exhibit_hall.exhibit_hall import ExhibitHall
 from arttrip.application.domain.keyword.keyword import Keyword
 from arttrip.application.domain.keyword.keyword_type import KeywordType
-from arttrip.application.domain.location.country import Country
 from arttrip.application.port.input.exhibit.commands import (
     CreateExhibitCommand,
     ExhibitImportRow,
@@ -48,11 +47,9 @@ class GetExhibitImportGuideService(GetExhibitImportGuideUseCase):
 
     def get_exhibit_import_guide(self) -> ExhibitImportGuide:
         with self._uow as uow:
-            countries = uow.locations.list_countries()
             regions = uow.locations.list_regions()
             keywords = uow.keywords.list_all()
             return ExhibitImportGuide(
-                country_names=tuple(country.name for country in countries),
                 region_names=tuple(region.name for region in regions),
                 genre_names=tuple(
                     keyword.name
@@ -128,14 +125,13 @@ class ImportExhibitsService(ImportExhibitsUseCase):
         exhibits: list[Exhibit] = []
         for candidate in plan.candidates:
             command = candidate.row.exhibit
-            country_code = lookup.countries[command.country_name].code
             hall_name = command.hall_name.strip()
             hall = halls.get(hall_name)
             if hall is None:
-                hall = new_hall(command, country_code=country_code)
+                hall = new_hall(command)
                 halls[hall_name] = hall
             else:
-                revise_hall(hall, command, country_code=country_code)
+                revise_hall(hall, command)
             exhibit = new_exhibit(
                 command, hall=hall, today=today, policy=self._status_policy
             )
@@ -208,19 +204,8 @@ def _plan_import(
     issues: list[ExhibitImportIssue] = []
     seen_keys: set[ExhibitKey] = set()
     for row in rows:
-        country = lookup.countries.get(row.exhibit.country_name)
-        if country is None:
-            issues.append(
-                ExhibitImportIssue(
-                    row.row_number,
-                    "country_name",
-                    f"등록되지 않은 국가입니다: {row.exhibit.country_name}",
-                )
-            )
-            continue
         row_issues = _check_import_row(
             row,
-            country,
             known_genres=set(lookup.genres),
             known_styles=set(lookup.styles),
             today=today,
@@ -234,9 +219,7 @@ def _plan_import(
             duplicate_row_numbers.append(row.row_number)
             continue
         seen_keys.add(key)
-        candidates.append(
-            ExhibitImportCandidate(row=row, is_domestic=country.is_domestic)
-        )
+        candidates.append(ExhibitImportCandidate(row=row))
     return ExhibitImportPreview(
         candidates=tuple(candidates),
         duplicate_row_numbers=tuple(duplicate_row_numbers),
@@ -246,7 +229,6 @@ def _plan_import(
 
 def _check_import_row(
     row: ExhibitImportRow,
-    country: Country,
     *,
     known_genres: set[str],
     known_styles: set[str],
@@ -281,7 +263,7 @@ def _check_import_row(
             )
         )
     try:
-        hall = new_hall(row.exhibit, country_code=country.code)
+        hall = new_hall(row.exhibit)
         new_exhibit(row.exhibit, hall=hall, today=today, policy=policy)
     except DomainException as error:
         issues.append(ExhibitImportIssue(row.row_number, None, str(error)))
@@ -290,7 +272,6 @@ def _check_import_row(
 
 @dataclass(frozen=True)
 class _ImportLookup:
-    countries: dict[str, Country]
     genres: dict[str, Keyword]
     styles: dict[str, Keyword]
 
@@ -299,7 +280,6 @@ def _load_import_lookup(
     uow: UnitOfWork, rows: Sequence[ExhibitImportRow]
 ) -> _ImportLookup:
     return _ImportLookup(
-        countries=uow.locations.map_countries_by_name(),
         genres=_keywords_by_name(
             uow, KeywordType.GENRE, {n for row in rows for n in row.exhibit.genre_names}
         ),

@@ -1,6 +1,5 @@
 import logging
 from collections import defaultdict
-from dataclasses import replace
 from datetime import UTC, date, datetime
 
 from arttrip.application.domain.exhibit.exceptions import ExhibitError
@@ -8,11 +7,7 @@ from arttrip.application.domain.exhibit.exhibit_factory import (
     find_keywords,
     new_exhibit,
     new_hall,
-    resolve_country,
     revise_hall,
-)
-from arttrip.application.domain.exhibit.exhibit_search import (
-    ExhibitSearch,
 )
 from arttrip.application.domain.exhibit.exhibit_status_policy import ExhibitStatusPolicy
 from arttrip.application.domain.keyword.keyword_type import KeywordType
@@ -91,16 +86,14 @@ class GetManagedExhibitService(GetManagedExhibitUseCase):
                 status=exhibit.status_on(today=today, policy=self._status_policy),
                 hall_id=hall_id,
                 hall_name=hall.name,
-                country_name=_country_names(uow).get(
-                    hall.country_code, hall.country_code
-                ),
                 region=hall.region,
+                sido=hall.sido,
+                city=hall.sigugun,
                 address=hall.address,
                 opening_hours=hall.opening_hours,
                 phone=hall.phone,
                 latitude=hall.latitude,
                 longitude=hall.longitude,
-                is_domestic=hall.is_domestic,
                 genres=exhibit.keyword_names(KeywordType.GENRE),
                 styles=exhibit.keyword_names(KeywordType.STYLE),
             )
@@ -119,9 +112,6 @@ class UpdateExhibitService(UpdateExhibitUseCase):
                 *find_keywords(uow, KeywordType.GENRE, command.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, command.style_names),
             ]
-            country = resolve_country(
-                uow, name=command.country_name, is_domestic=command.is_domestic
-            )
             exhibit.revise(
                 title=command.title,
                 description=command.description,
@@ -133,8 +123,9 @@ class UpdateExhibitService(UpdateExhibitUseCase):
             hall = exhibit.hall
             hall.revise(
                 name=command.hall_name,
-                country_code=country.code,
                 region=command.region,
+                sido=command.sido,
+                sigugun=command.city,
                 address=command.address,
                 opening_hours=command.opening_hours,
                 phone=command.phone,
@@ -180,23 +171,20 @@ class CreateExhibitService(CreateExhibitUseCase):
         now = datetime.now(UTC)
 
         with self._uow as uow:
-            country = resolve_country(
-                uow, name=command.country_name, is_domestic=command.is_domestic
-            )
             keywords = [
                 *find_keywords(uow, KeywordType.GENRE, command.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, command.style_names),
             ]
             hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
-                hall = new_hall(command, country_code=country.code)
+                hall = new_hall(command)
             else:
                 hall_id = hall.id
                 if hall_id is not None and uow.exhibits.exists_same(
                     hall_id=hall_id, title=title, start_date=command.start_date
                 ):
                     raise ExhibitError.duplicate()
-                revise_hall(hall, command, country_code=country.code)
+                revise_hall(hall, command)
             exhibit = new_exhibit(
                 command, hall=hall, today=today, policy=self._status_policy
             )
@@ -256,21 +244,6 @@ class CreateExhibitService(CreateExhibitUseCase):
                 _logger.exception("exhibit push failed: exhibit_id=%d", exhibit_id)
 
 
-def _with_country_code(
-    uow: UnitOfWork, search: ExhibitSearch, country_name: str | None
-) -> ExhibitSearch:
-    if country_name is None:
-        return search
-    country = uow.locations.find_country_by_name(country_name)
-    if country is None:
-        raise ExhibitError.unknown_country()
-    return replace(search, criteria=replace(search.criteria, country_code=country.code))
-
-
-def _country_names(uow: UnitOfWork) -> dict[str, str]:
-    return {country.code: country.name for country in uow.locations.list_countries()}
-
-
 def search_exhibit_page(
     uow: UnitOfWork,
     query: SearchExhibitsQuery,
@@ -278,11 +251,9 @@ def search_exhibit_page(
     today: date,
     policy: ExhibitStatusPolicy,
 ) -> OffsetPage[ExhibitSearchItem]:
-    search = _with_country_code(uow, query.search, query.country_name)
-    country_names = _country_names(uow)
-    total = uow.exhibits.count_search(search=search, today=today, policy=policy)
+    total = uow.exhibits.count_search(search=query.search, today=today, policy=policy)
     rows = uow.exhibits.search_page(
-        search=search,
+        search=query.search,
         today=today,
         policy=policy,
         sort=query.sort,
@@ -296,10 +267,9 @@ def search_exhibit_page(
             title=exhibit.title,
             start_date=exhibit.start_date,
             end_date=exhibit.end_date,
-            country_name=country_names.get(
-                exhibit.hall.country_code, exhibit.hall.country_code
-            ),
             region=exhibit.hall.region,
+            sido=exhibit.hall.sido,
+            city=exhibit.hall.sigugun,
             genres=exhibit.keyword_names(KeywordType.GENRE),
             status=exhibit.status_on(today=today, policy=policy),
             hall_name=exhibit.hall.name,

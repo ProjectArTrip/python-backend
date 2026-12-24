@@ -27,8 +27,9 @@ class AdminExhibitListItemResponse(ApiModel):
     exhibit_id: int
     title: str | None
     exhibit_period: str
-    country: str
     region: str
+    sido: str | None
+    city: str | None
     genres: list[str]
     status: ExhibitStatus
     hall_name: str
@@ -45,14 +46,14 @@ class AdminExhibitDetailResponse(ApiModel):
     status: ExhibitStatus
     exhibit_hall_id: int
     exhibit_hall_name: str
-    country: str
     region: str
+    sido: str | None
+    city: str | None
     address: str | None
     opening_hours: str | None
     phone: str | None
     latitude: float
     longitude: float
-    is_domestic: bool
     genres: list[str]
     styles: list[str]
 
@@ -79,14 +80,14 @@ class ExhibitFormRequest(ApiModel):
     end_date: Annotated[date | None, EmptyAsNone] = None
     status: ExhibitStatus | None = None
     exhibit_hall_name: str = Field(min_length=1, max_length=255)
-    country: str = Field(min_length=1, max_length=255)
     region: str = Field(default="", max_length=255)
+    sido: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
+    city: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     address: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     opening_hours: Annotated[str | None, EmptyAsNone] = Field(
         default=None, max_length=500
     )
     phone: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
-    is_domestic: bool | None = None
     genres: list[str] = Field(default_factory=list, max_length=MAX_KEYWORDS)
     styles: list[str] = Field(default_factory=list, max_length=MAX_KEYWORDS)
 
@@ -110,8 +111,9 @@ class CreateExhibitRequest(ExhibitFormRequest):
             start_date=self.start_date,
             end_date=self.end_date,
             hall_name=self.exhibit_hall_name,
-            country_name=self.country,
             region=self.region,
+            sido=self.sido,
+            city=self.city,
             address=self.address,
             opening_hours=self.opening_hours,
             phone=self.phone,
@@ -119,7 +121,6 @@ class CreateExhibitRequest(ExhibitFormRequest):
             longitude=self.longitude,
             genre_names=frozenset(self.genres),
             style_names=frozenset(self.styles),
-            is_domestic=self.is_domestic,
         )
 
 
@@ -132,8 +133,9 @@ class ExhibitDraftRow(ApiModel):
     start_date: DraftValue = None
     end_date: DraftValue = None
     exhibit_hall_name: DraftValue = None
-    country: DraftValue = None
     region: DraftValue = None
+    sido: DraftValue = None
+    city: DraftValue = None
     address: DraftValue = None
     opening_hours: DraftValue = None
     phone: DraftValue = None
@@ -192,7 +194,6 @@ class AdminExhibitSearchParams(AdminPageParams):
     status: list[ExhibitStatus] | None = Field(
         default=None, max_length=len(ExhibitStatus)
     )
-    country: SearchText = None
     region: SearchText = None
     genre: list[str] | None = Field(default=None, max_length=MAX_GENRE_FILTERS)
     start_date: date | None = None

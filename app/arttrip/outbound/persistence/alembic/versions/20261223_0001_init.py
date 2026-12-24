@@ -43,45 +43,17 @@ STYLES = [
     "사운드기반",
     "퍼포먼스",
 ]
-COUNTRIES = [
-    ("KR", "한국"),
-    ("FR", "프랑스"),
-    ("DE", "독일"),
-    ("JP", "일본"),
-    ("IT", "이탈리아"),
-    ("US", "미국"),
-    ("AT", "오스트리아"),
-    ("CN", "중국"),
-]
 REGIONS = ["서울", "경기", "충청", "강원", "전라", "경상", "제주"]
-KOREA_CODE = "KR"
-KOREA_ALIAS = "대한민국"
 
 keyword_table = sa.table(
     "keyword",
     sa.column("name", sa.String),
     sa.column("type", sa.String),
 )
-country_table = sa.table(
-    "country",
-    sa.column("id", sa.Integer),
-    sa.column("code", sa.String),
-    sa.column("name", sa.String),
-    sa.column("display_order", sa.Integer),
-    sa.column("created_at", sa.DateTime(timezone=True)),
-    sa.column("updated_at", sa.DateTime(timezone=True)),
-)
 region_table = sa.table(
     "region",
     sa.column("name", sa.String),
     sa.column("display_order", sa.Integer),
-    sa.column("created_at", sa.DateTime(timezone=True)),
-    sa.column("updated_at", sa.DateTime(timezone=True)),
-)
-country_alias_table = sa.table(
-    "country_alias",
-    sa.column("country_id", sa.Integer),
-    sa.column("name", sa.String),
     sa.column("created_at", sa.DateTime(timezone=True)),
     sa.column("updated_at", sa.DateTime(timezone=True)),
 )
@@ -129,29 +101,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_banned_word")),
         sa.UniqueConstraint("word", name=op.f("uq_banned_word_word")),
-    )
-    op.create_table(
-        "country",
-        sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
-        sa.Column("code", sa.String(length=2), nullable=False),
-        sa.Column("name", sa.String(length=255), nullable=False),
-        sa.Column("display_order", sa.Integer(), nullable=False),
-        sa.Column(
-            "created_at",
-            postgresql.TIMESTAMP(timezone=True, precision=6),
-            nullable=False,
-        ),
-        sa.Column(
-            "updated_at",
-            postgresql.TIMESTAMP(timezone=True, precision=6),
-            nullable=False,
-        ),
-        sa.CheckConstraint("code ~ '^[A-Z]{2}$'", name=op.f("ck_country_code_format")),
-        sa.CheckConstraint("display_order >= 0", name=op.f("ck_country_display_order")),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_country")),
-        sa.UniqueConstraint("code", name=op.f("uq_country_code")),
-        sa.UniqueConstraint("display_order", name=op.f("uq_country_display_order")),
-        sa.UniqueConstraint("name", name=op.f("uq_country_name")),
     )
     op.create_table(
         "curation",
@@ -218,11 +167,10 @@ def upgrade() -> None:
         sa.Column("detail_address", sa.String(length=255), nullable=True),
         sa.Column("postal_code", sa.String(length=255), nullable=True),
         sa.Column("sido", sa.String(length=255), nullable=True),
-        sa.Column("sigungu", sa.String(length=255), nullable=True),
-        sa.Column("dong", sa.String(length=255), nullable=True),
+        sa.Column("sigugun", sa.String(length=255), nullable=True),
+        sa.Column("dongmyun", sa.String(length=255), nullable=True),
         sa.Column("phone", sa.String(length=255), nullable=True),
         sa.Column("region", sa.String(length=255), nullable=False),
-        sa.Column("country_code", sa.String(length=2), nullable=False),
         sa.Column("homepage_url", sa.String(length=1024), nullable=True),
         sa.Column("latitude", sa.Numeric(precision=9, scale=7), nullable=False),
         sa.Column("longitude", sa.Numeric(precision=10, scale=7), nullable=False),
@@ -254,10 +202,6 @@ def upgrade() -> None:
             nullable=True,
         ),
         sa.CheckConstraint(
-            "country_code ~ '^[A-Z]{2}$'",
-            name=op.f("ck_exhibit_hall_country_code_format"),
-        ),
-        sa.CheckConstraint(
             "latitude BETWEEN -90 AND 90", name=op.f("ck_exhibit_hall_latitude")
         ),
         sa.CheckConstraint(
@@ -266,10 +210,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_exhibit_hall")),
     )
     op.create_index(
-        op.f("ix_exhibit_hall_country_code_region"),
-        "exhibit_hall",
-        ["country_code", "region"],
-        unique=False,
+        op.f("ix_exhibit_hall_region"), "exhibit_hall", ["region"], unique=False
     )
     op.create_table(
         "keyword",
@@ -497,29 +438,6 @@ def upgrade() -> None:
         ["user_id"],
         unique=True,
         postgresql_where=sa.text("status = 'PENDING'"),
-    )
-    op.create_table(
-        "country_alias",
-        sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
-        sa.Column("country_id", sa.Integer(), nullable=False),
-        sa.Column("name", sa.String(length=255), nullable=False),
-        sa.Column(
-            "created_at",
-            postgresql.TIMESTAMP(timezone=True, precision=6),
-            nullable=False,
-        ),
-        sa.Column(
-            "updated_at",
-            postgresql.TIMESTAMP(timezone=True, precision=6),
-            nullable=False,
-        ),
-        sa.ForeignKeyConstraint(
-            ["country_id"],
-            ["country.id"],
-            name=op.f("fk_country_alias_country_id_country"),
-        ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_country_alias")),
-        sa.UniqueConstraint("name", name=op.f("uq_country_alias_name")),
     )
     op.create_table(
         "exhibit",
@@ -1143,41 +1061,10 @@ def upgrade() -> None:
         + [{"name": name, "type": "STYLE"} for name in STYLES],
     )
     op.bulk_insert(
-        country_table,
-        [
-            {
-                "code": code,
-                "name": name,
-                "display_order": order,
-                "created_at": now,
-                "updated_at": now,
-            }
-            for order, (code, name) in enumerate(COUNTRIES)
-        ],
-    )
-    op.bulk_insert(
         region_table,
         [
             {"name": name, "display_order": order, "created_at": now, "updated_at": now}
             for order, name in enumerate(REGIONS)
-        ],
-    )
-    korea_id = (
-        op.get_bind()
-        .execute(
-            sa.select(country_table.c.id).where(country_table.c.code == KOREA_CODE)
-        )
-        .scalar_one()
-    )
-    op.bulk_insert(
-        country_alias_table,
-        [
-            {
-                "country_id": korea_id,
-                "name": KOREA_ALIAS,
-                "created_at": now,
-                "updated_at": now,
-            }
         ],
     )
     op.bulk_insert(
@@ -1243,7 +1130,6 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_exhibit_owner_user_id"), table_name="exhibit")
     op.drop_index(op.f("ix_exhibit_exhibit_hall_id"), table_name="exhibit")
     op.drop_table("exhibit")
-    op.drop_table("country_alias")
     op.drop_index(
         op.f("ix_artist_application_user_id"),
         table_name="artist_application",
@@ -1259,11 +1145,8 @@ def downgrade() -> None:
     op.drop_table("push_dispatch")
     op.drop_table("maintenance")
     op.drop_table("keyword")
-    op.drop_index(
-        op.f("ix_exhibit_hall_country_code_region"), table_name="exhibit_hall"
-    )
+    op.drop_index(op.f("ix_exhibit_hall_region"), table_name="exhibit_hall")
     op.drop_table("exhibit_hall")
     op.drop_table("curation")
-    op.drop_table("country")
     op.drop_table("banned_word")
     # ### end Alembic commands ###

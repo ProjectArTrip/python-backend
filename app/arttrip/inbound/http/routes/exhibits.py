@@ -17,19 +17,18 @@ from arttrip.application.port.input.exhibit.queries import (
     ListExhibitsQuery,
 )
 from arttrip.application.port.input.exhibit.results import ExhibitSummary
-from arttrip.inbound.http.dependencies.auth import CurrentUserDep
+from arttrip.inbound.http.dependencies.auth import CurrentUserDep, OptionalUserDep
 from arttrip.inbound.http.dependencies.exhibit import (
     GetExhibitUseCaseDep,
     ListExhibitsUseCaseDep,
 )
-from arttrip.inbound.http.dependencies.location import (
-    ListDomesticRegionsUseCaseDep,
-    ListOverseasCountriesUseCaseDep,
+from arttrip.inbound.http.dependencies.location import ListDomesticRegionsUseCaseDep
+from arttrip.inbound.http.docs.exhibits import (
+    LIST_EXHIBITS_DESCRIPTION,
+    LIST_EXHIBITS_SUMMARY,
 )
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.schemas.exhibits import (
-    CountryListResponse,
-    CountryResponse,
     ExhibitDetailResponse,
     ExhibitHallResponse,
     ExhibitHallSummaryResponse,
@@ -41,16 +40,6 @@ from arttrip.inbound.http.schemas.exhibits import (
 )
 
 router = APIRouter()
-
-
-@router.get("/countries", response_model=CountryListResponse, include_in_schema=False)
-def list_countries(use_case: ListOverseasCountriesUseCaseDep) -> CountryListResponse:
-    return CountryListResponse(
-        countries=[
-            CountryResponse(country_code=country.code, name=country.name)
-            for country in use_case.list_overseas_countries()
-        ]
-    )
 
 
 @router.get("/regions", response_model=RegionListResponse, include_in_schema=False)
@@ -95,7 +84,8 @@ def get_exhibit(
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
             region=hall.region,
-            country_code=hall.country_code,
+            sido=hall.sido,
+            city=hall.city,
             latitude=float(hall.latitude),
             longitude=float(hall.longitude),
         ),
@@ -106,30 +96,35 @@ def get_exhibit(
 
 @router.get(
     "",
+    summary=LIST_EXHIBITS_SUMMARY,
+    description=LIST_EXHIBITS_DESCRIPTION,
     response_model=ExhibitListResponse,
-    responses=error_responses(*AUTHENTICATION_ERRORS, ExhibitError.invalid_period),
+    responses=error_responses(
+        *AUTHENTICATION_ERRORS,
+        ExhibitError.invalid_period,
+        ExhibitError.unknown_region,
+        ExhibitError.invalid_cursor,
+    ),
 )
 def list_exhibits(
-    current_user: CurrentUserDep,
+    current_user: OptionalUserDep,
     use_case: ListExhibitsUseCaseDep,
     params: Annotated[ExhibitListParams, Query()],
 ) -> ExhibitListResponse:
-    search_text = params.q.strip() if params.q is not None else ""
+    search_text = params.keyword.strip() if params.keyword is not None else ""
     criteria = ExhibitFilter(
         search_text=search_text or None,
         period_start=params.start_date,
         period_end=params.end_date,
-        domestic=params.domestic,
-        country_code=(
-            params.country_code.upper() if params.country_code is not None else None
-        ),
         regions=frozenset(params.region or ()),
+        sidos=frozenset(params.sido or ()),
+        cities=frozenset(params.city or ()),
         genre_ids=frozenset(params.genre_ids or ()),
         style_ids=frozenset(params.style_ids or ()),
     )
     page = use_case.list_exhibits(
         ListExhibitsQuery(
-            user_id=current_user.user_id,
+            user_id=current_user.user_id if current_user is not None else None,
             criteria=criteria,
             sort=params.sort,
             cursor=(
@@ -159,6 +154,8 @@ def to_exhibit_summary_response(exhibit: ExhibitSummary) -> ExhibitSummaryRespon
         hall=ExhibitHallSummaryResponse(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
+            sido=exhibit.hall.sido,
+            city=exhibit.hall.city,
         ),
         is_favorite=exhibit.is_favorite,
     )

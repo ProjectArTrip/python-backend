@@ -81,6 +81,7 @@ class ExhibitAdapter(ExhibitPort):
         sort: ExhibitListSort,
         cursor: ExhibitListCursor | None,
         limit: int,
+        today: date,
     ) -> list[tuple[Exhibit, ExhibitListCursor]]:
         sort_key = _list_sort_key(sort)
         ascending = sort is ExhibitListSort.ENDING_SOON
@@ -94,7 +95,10 @@ class ExhibitAdapter(ExhibitPort):
         )
         statement = (
             select(Exhibit, sort_key)
-            .where(*build_exhibit_conditions(criteria))
+            .where(
+                build_not_finished_condition(today),
+                *build_exhibit_conditions(criteria),
+            )
             .order_by(*order)
             .limit(limit)
         )
@@ -110,11 +114,14 @@ class ExhibitAdapter(ExhibitPort):
             if exhibit.id is not None
         ]
 
-    def count(self, *, criteria: ExhibitFilter) -> int:
+    def count(self, *, criteria: ExhibitFilter, today: date) -> int:
         statement = (
             select(func.count())
             .select_from(exhibit_table)
-            .where(*build_exhibit_conditions(criteria))
+            .where(
+                build_not_finished_condition(today),
+                *build_exhibit_conditions(criteria),
+            )
         )
         return self._session.scalar(statement) or 0
 

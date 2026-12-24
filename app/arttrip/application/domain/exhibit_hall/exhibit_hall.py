@@ -3,7 +3,6 @@ from typing import Final
 
 from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
-from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 
 MAX_LATITUDE: Final = Decimal(90)
 MAX_LONGITUDE: Final = Decimal(180)
@@ -19,11 +18,10 @@ class ExhibitHall:
         detail_address: str | None,
         postal_code: str | None,
         sido: str | None,
-        sigungu: str | None,
-        dong: str | None,
+        sigugun: str | None,
+        dongmyun: str | None,
         phone: str | None,
         region: str,
-        country_code: str,
         homepage_url: str | None,
         latitude: Decimal,
         longitude: Decimal,
@@ -38,11 +36,10 @@ class ExhibitHall:
         self.detail_address = detail_address
         self.postal_code = postal_code
         self.sido = sido
-        self.sigungu = sigungu
-        self.dong = dong
+        self.sigugun = sigugun
+        self.dongmyun = dongmyun
         self.phone = phone
         self.region = region
-        self.country_code = country_code
         self.homepage_url = homepage_url
         self.latitude = latitude
         self.longitude = longitude
@@ -55,17 +52,14 @@ class ExhibitHall:
     def id(self) -> int | None:
         return self._id
 
-    @property
-    def is_domestic(self) -> bool:
-        return self.country_code == DEFAULT_COUNTRY_CODE
-
     @classmethod
     def create(
         cls,
         *,
         name: str,
-        country_code: str,
         region: str,
+        sido: str | None,
+        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -78,12 +72,11 @@ class ExhibitHall:
             address=address,
             detail_address=None,
             postal_code=None,
-            sido=None,
-            sigungu=None,
-            dong=None,
+            sido=sido,
+            sigugun=sigugun,
+            dongmyun=None,
             phone=phone,
             region=region,
-            country_code=country_code,
             homepage_url=None,
             latitude=latitude,
             longitude=longitude,
@@ -94,8 +87,9 @@ class ExhibitHall:
         )
         hall.revise(
             name=name,
-            country_code=country_code,
             region=region,
+            sido=sido,
+            sigugun=sigugun,
             address=address,
             opening_hours=opening_hours,
             phone=phone,
@@ -108,8 +102,9 @@ class ExhibitHall:
         self,
         *,
         name: str,
-        country_code: str,
         region: str,
+        sido: str | None,
+        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -121,8 +116,9 @@ class ExhibitHall:
         if abs(latitude) > MAX_LATITUDE or abs(longitude) > MAX_LONGITUDE:
             raise ExhibitHallError.invalid_coordinates()
         self.name = name.strip()
-        self.country_code = country_code
         self.region = region.strip()
+        self.sido = (sido.strip() or None) if sido is not None else None
+        self.sigugun = (sigugun.strip() or None) if sigugun is not None else None
         self.address = address
         self.opening_hours = opening_hours
         self.phone = phone

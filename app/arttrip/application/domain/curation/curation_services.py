@@ -83,9 +83,7 @@ class PickCurationService(PickCurationUseCase):
 
     def pick_curation(self, query: PickCurationQuery) -> CurationSummary:
         today = to_service_date(datetime.now(UTC))
-        criteria = ExhibitFilter(
-            domestic=query.domestic, country_code=query.country_code
-        )
+        criteria = ExhibitFilter()
         with self._uow as uow:
             candidate_ids = uow.curations.list_visible_ids(
                 today=today, criteria=criteria

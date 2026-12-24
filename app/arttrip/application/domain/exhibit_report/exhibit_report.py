@@ -21,7 +21,6 @@ class ExhibitReport:
         id_: int | None,
         reporter_id: int,
         title: str,
-        country_code: str,
         artist_name: str,
         place_name: str,
         address: str | None,
@@ -40,7 +39,6 @@ class ExhibitReport:
         self._id = id_
         self.reporter_id = reporter_id
         self.title = title
-        self.country_code = country_code
         self.artist_name = artist_name
         self.place_name = place_name
         self.address = address
@@ -66,7 +64,6 @@ class ExhibitReport:
         *,
         reporter_id: int,
         title: str,
-        country_code: str,
         artist_name: str,
         place_name: str,
         address: str | None,
@@ -83,7 +80,6 @@ class ExhibitReport:
             id_=None,
             reporter_id=reporter_id,
             title=_required("전시명", title, TEXT_MAX_LENGTH),
-            country_code=country_code,
             artist_name=_required("작가", artist_name, TEXT_MAX_LENGTH),
             place_name=_required("전시 장소", place_name, TEXT_MAX_LENGTH),
             address=_optional("주소", address, TEXT_MAX_LENGTH),

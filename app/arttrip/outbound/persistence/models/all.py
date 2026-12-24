@@ -6,9 +6,6 @@ from arttrip.outbound.persistence.models.artist_application import (
     map_artist_application_table,
 )
 from arttrip.outbound.persistence.models.banner import map_banner_table
-from arttrip.outbound.persistence.models.country import (
-    map_country_table,
-)
 from arttrip.outbound.persistence.models.curation import (
     map_curation_exhibit_table,
     map_curation_table,
@@ -42,7 +39,6 @@ def map_tables() -> None:
     map_user_notice_table()
     map_favorite_table()
     map_curation_table()
-    map_country_table()
     map_region_table()
     map_curation_exhibit_table()
     map_search_history_table()

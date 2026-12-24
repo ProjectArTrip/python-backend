@@ -1,10 +1,11 @@
 import secrets
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from arttrip.application.domain.artist.artist_services import to_artist_summaries
-from arttrip.application.domain.exhibit.exhibit import Exhibit
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
-from arttrip.application.domain.exhibit.exhibit_services import to_exhibit_summary
+from arttrip.application.domain.exhibit.exhibit_services import (
+    to_exhibit_summaries,
+)
 from arttrip.application.domain.exhibit.exhibit_status_policy import (
     ExhibitStatusPolicy,
 )
@@ -71,7 +72,7 @@ class ListTodayExhibitsService(ListTodayExhibitsUseCase):
                         day=today, criteria=criteria, exhibit_ids=exhibit_ids
                     )
             exhibits = uow.exhibits.find_by_ids(exhibit_ids)
-            return _to_summaries(
+            return to_exhibit_summaries(
                 uow, exhibits, query.user_id, today, self._status_policy
             )
 
@@ -95,7 +96,7 @@ class ListGenreExhibitsService(ListGenreExhibitsUseCase):
                 pivot=_random.random(),
                 limit=self._size,
             )
-            return _to_summaries(
+            return to_exhibit_summaries(
                 uow, exhibits, query.user_id, today, self._status_policy
             )
 
@@ -132,26 +133,3 @@ class ListHomeArtistsService(ListHomeArtistsUseCase):
         with self._uow as uow:
             artists = uow.artists.list_recent(limit=self._size)
             return to_artist_summaries(uow, artists, self._storage)
-
-
-def _to_summaries(
-    uow: UnitOfWork,
-    exhibits: list[Exhibit],
-    user_id: int | None,
-    today: date,
-    status_policy: ExhibitStatusPolicy,
-) -> tuple[ExhibitSummary, ...]:
-    favorite_ids: set[int] = set()
-    if user_id is not None:
-        favorite_ids = uow.favorites.find_exhibit_ids(
-            user_id=user_id,
-            exhibit_ids=[e.id for e in exhibits if e.id is not None],
-        )
-    return tuple(
-        to_exhibit_summary(
-            exhibit,
-            status=exhibit.status_on(today=today, policy=status_policy),
-            is_favorite=exhibit.id in favorite_ids,
-        )
-        for exhibit in exhibits
-    )

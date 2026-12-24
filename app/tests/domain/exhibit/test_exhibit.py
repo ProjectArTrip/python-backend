@@ -23,11 +23,10 @@ def exhibit_between(start_date: date | None, end_date: date | None) -> Exhibit:
         detail_address=None,
         postal_code=None,
         sido=None,
-        sigungu=None,
-        dong=None,
+        sigugun=None,
+        dongmyun=None,
         phone=None,
         region="파리",
-        country_code="FR",
         homepage_url=None,
         latitude=Decimal("48.8600"),
         longitude=Decimal("2.3266"),
@@ -161,8 +160,9 @@ class TestExhibit:
         with pytest.raises(DomainException) as raised:
             hall.revise(
                 name="오르세 미술관",
-                country_code="FR",
                 region="파리",
+                sido=None,
+                sigugun=None,
                 address=None,
                 opening_hours=None,
                 phone=None,
@@ -202,8 +202,9 @@ class TestExhibit:
         with pytest.raises(DomainException) as raised:
             ExhibitHall.create(
                 name="새 전시관",
-                country_code="FR",
                 region="파리",
+                sido=None,
+                sigugun=None,
                 address=None,
                 opening_hours=None,
                 phone=None,

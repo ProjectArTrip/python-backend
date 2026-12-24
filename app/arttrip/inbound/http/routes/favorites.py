@@ -66,10 +66,6 @@ def list_favorites(
     params: Annotated[FavoriteListParams, Query()],
 ) -> FavoriteListResponse:
     criteria = ExhibitFilter(
-        domestic=params.domestic,
-        country_code=(
-            params.country_code.upper() if params.country_code is not None else None
-        ),
         regions=frozenset({params.region})
         if params.region is not None
         else frozenset(),
