@@ -10,6 +10,7 @@ class ExhibitFilter:
     period_start: date | None = None
     period_end: date | None = None
     regions: frozenset[str] = field(default_factory=frozenset)
+    sidos: frozenset[str] = field(default_factory=frozenset)
     cities: frozenset[str] = field(default_factory=frozenset)
     genre_ids: frozenset[int] = field(default_factory=frozenset)
     style_ids: frozenset[int] = field(default_factory=frozenset)

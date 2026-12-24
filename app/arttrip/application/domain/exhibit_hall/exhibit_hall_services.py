@@ -53,7 +53,8 @@ def to_exhibit_hall_search_item(
         exhibit_hall_id=hall_id,
         name=hall.name,
         region=hall.region,
-        city=hall.sigungu,
+        sido=hall.sido,
+        city=hall.sigugun,
         ongoing_exhibit_count=ongoing_exhibit_count,
         image_url=(
             storage.public_url(hall.image_key) if hall.image_key is not None else None

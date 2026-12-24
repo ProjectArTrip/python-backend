@@ -12,6 +12,7 @@ class ExhibitHallListItemResponse(ApiModel):
     exhibit_hall_id: int
     name: str
     region: str
+    sido: str | None
     city: str | None
     hall_type: ExhibitHallType | None
     image_url: str | None

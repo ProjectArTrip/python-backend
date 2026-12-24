@@ -40,6 +40,7 @@ def list_exhibit_halls(
                 exhibit_hall_id=item.exhibit_hall_id,
                 name=item.name,
                 region=item.region,
+                sido=item.sido,
                 city=item.city,
                 hall_type=item.hall_type,
                 image_url=item.image_url,

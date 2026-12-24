@@ -11,3 +11,7 @@ Region = Annotated[
     str | None,
     Field(min_length=1, max_length=REGION_MAX_LENGTH, pattern=REGION_PATTERN),
 ]
+RegionName = Annotated[
+    str,
+    Field(min_length=1, max_length=REGION_MAX_LENGTH, pattern=REGION_PATTERN),
+]

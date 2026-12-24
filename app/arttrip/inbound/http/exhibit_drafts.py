@@ -72,6 +72,7 @@ def from_sourced(item: SourcedExhibit, *, row_number: int) -> ExhibitDraftRow:
             "end_date": item.end_date,
             "exhibit_hall_name": item.place_name,
             "region": item.region,
+            "sido": item.sido,
             "city": item.city,
             "address": item.address,
             "phone": item.phone,

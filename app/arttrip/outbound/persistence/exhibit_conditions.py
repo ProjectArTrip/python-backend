@@ -22,8 +22,10 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
     hall_conditions: list[ColumnElement[bool]] = []
     if criteria.regions:
         hall_conditions.append(exhibit_hall_table.c.region.in_(criteria.regions))
+    if criteria.sidos:
+        hall_conditions.append(exhibit_hall_table.c.sido.in_(criteria.sidos))
     if criteria.cities:
-        hall_conditions.append(exhibit_hall_table.c.sigungu.in_(criteria.cities))
+        hall_conditions.append(exhibit_hall_table.c.sigugun.in_(criteria.cities))
     if hall_conditions:
         conditions.append(_hall_matches(*hall_conditions))
 
@@ -42,7 +44,7 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
                     or_(
                         exhibit_hall_table.c.name.icontains(text, autoescape=True),
                         exhibit_hall_table.c.region.icontains(text, autoescape=True),
-                        exhibit_hall_table.c.sigungu.icontains(text, autoescape=True),
+                        exhibit_hall_table.c.sigugun.icontains(text, autoescape=True),
                     )
                 ),
                 has_keyword(

@@ -160,7 +160,8 @@ def _to_detail(
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
             region=hall.region,
-            city=hall.sigungu,
+            sido=hall.sido,
+            city=hall.sigugun,
             latitude=hall.latitude,
             longitude=hall.longitude,
         ),
@@ -185,7 +186,8 @@ def to_exhibit_summary(
         hall=ExhibitHallSummary(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
-            city=exhibit.hall.sigungu,
+            sido=exhibit.hall.sido,
+            city=exhibit.hall.sigugun,
         ),
         is_favorite=is_favorite,
     )

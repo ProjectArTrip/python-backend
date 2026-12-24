@@ -28,6 +28,7 @@ class AdminExhibitListItemResponse(ApiModel):
     title: str | None
     exhibit_period: str
     region: str
+    sido: str | None
     city: str | None
     genres: list[str]
     status: ExhibitStatus
@@ -46,6 +47,7 @@ class AdminExhibitDetailResponse(ApiModel):
     exhibit_hall_id: int
     exhibit_hall_name: str
     region: str
+    sido: str | None
     city: str | None
     address: str | None
     opening_hours: str | None
@@ -79,6 +81,7 @@ class ExhibitFormRequest(ApiModel):
     status: ExhibitStatus | None = None
     exhibit_hall_name: str = Field(min_length=1, max_length=255)
     region: str = Field(default="", max_length=255)
+    sido: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     city: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     address: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     opening_hours: Annotated[str | None, EmptyAsNone] = Field(
@@ -109,6 +112,7 @@ class CreateExhibitRequest(ExhibitFormRequest):
             end_date=self.end_date,
             hall_name=self.exhibit_hall_name,
             region=self.region,
+            sido=self.sido,
             city=self.city,
             address=self.address,
             opening_hours=self.opening_hours,
@@ -130,6 +134,7 @@ class ExhibitDraftRow(ApiModel):
     end_date: DraftValue = None
     exhibit_hall_name: DraftValue = None
     region: DraftValue = None
+    sido: DraftValue = None
     city: DraftValue = None
     address: DraftValue = None
     opening_hours: DraftValue = None

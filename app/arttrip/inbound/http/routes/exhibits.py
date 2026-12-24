@@ -84,6 +84,7 @@ def get_exhibit(
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
             region=hall.region,
+            sido=hall.sido,
             city=hall.city,
             latitude=float(hall.latitude),
             longitude=float(hall.longitude),
@@ -116,6 +117,7 @@ def list_exhibits(
         period_start=params.start_date,
         period_end=params.end_date,
         regions=frozenset(params.region or ()),
+        sidos=frozenset(params.sido or ()),
         cities=frozenset(params.city or ()),
         genre_ids=frozenset(params.genre_ids or ()),
         style_ids=frozenset(params.style_ids or ()),
@@ -152,6 +154,7 @@ def to_exhibit_summary_response(exhibit: ExhibitSummary) -> ExhibitSummaryRespon
         hall=ExhibitHallSummaryResponse(
             name=exhibit.hall.name,
             region=exhibit.hall.region,
+            sido=exhibit.hall.sido,
             city=exhibit.hall.city,
         ),
         is_favorite=exhibit.is_favorite,

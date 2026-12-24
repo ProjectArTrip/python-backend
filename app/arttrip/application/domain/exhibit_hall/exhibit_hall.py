@@ -18,8 +18,8 @@ class ExhibitHall:
         detail_address: str | None,
         postal_code: str | None,
         sido: str | None,
-        sigungu: str | None,
-        dong: str | None,
+        sigugun: str | None,
+        dongmyun: str | None,
         phone: str | None,
         region: str,
         homepage_url: str | None,
@@ -36,8 +36,8 @@ class ExhibitHall:
         self.detail_address = detail_address
         self.postal_code = postal_code
         self.sido = sido
-        self.sigungu = sigungu
-        self.dong = dong
+        self.sigugun = sigugun
+        self.dongmyun = dongmyun
         self.phone = phone
         self.region = region
         self.homepage_url = homepage_url
@@ -58,7 +58,8 @@ class ExhibitHall:
         *,
         name: str,
         region: str,
-        sigungu: str | None,
+        sido: str | None,
+        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -71,9 +72,9 @@ class ExhibitHall:
             address=address,
             detail_address=None,
             postal_code=None,
-            sido=None,
-            sigungu=sigungu,
-            dong=None,
+            sido=sido,
+            sigugun=sigugun,
+            dongmyun=None,
             phone=phone,
             region=region,
             homepage_url=None,
@@ -87,7 +88,8 @@ class ExhibitHall:
         hall.revise(
             name=name,
             region=region,
-            sigungu=sigungu,
+            sido=sido,
+            sigugun=sigugun,
             address=address,
             opening_hours=opening_hours,
             phone=phone,
@@ -101,7 +103,8 @@ class ExhibitHall:
         *,
         name: str,
         region: str,
-        sigungu: str | None,
+        sido: str | None,
+        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -114,7 +117,8 @@ class ExhibitHall:
             raise ExhibitHallError.invalid_coordinates()
         self.name = name.strip()
         self.region = region.strip()
-        self.sigungu = sigungu
+        self.sido = (sido.strip() or None) if sido is not None else None
+        self.sigugun = (sigugun.strip() or None) if sigugun is not None else None
         self.address = address
         self.opening_hours = opening_hours
         self.phone = phone

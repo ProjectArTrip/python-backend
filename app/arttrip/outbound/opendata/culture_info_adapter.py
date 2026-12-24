@@ -153,6 +153,7 @@ def _to_sourced(seq: str, item: Element) -> SourcedExhibit:
         end_date=_to_iso_date(_text(item, "endDate")),
         place_name=_text(item, "place"),
         region=None if area is None else REGION_BY_AREA.get(area, area),
+        sido=area,
         city=_text(item, "sigungu"),
         address=None,
         phone=None,

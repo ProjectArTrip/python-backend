@@ -17,6 +17,7 @@ class ExhibitHallView:
     opening_hours: str | None
     closed_days: str | None
     region: str
+    sido: str | None
     city: str | None
     latitude: Decimal
     longitude: Decimal
@@ -26,6 +27,7 @@ class ExhibitHallView:
 class ExhibitHallSummary:
     name: str
     region: str
+    sido: str | None
     city: str | None
 
 
@@ -63,6 +65,7 @@ class ExhibitSearchItem:
     start_date: date | None
     end_date: date | None
     region: str
+    sido: str | None
     city: str | None
     genres: tuple[str, ...]
     status: ExhibitStatus
@@ -82,6 +85,7 @@ class ManagedExhibit:
     hall_id: int
     hall_name: str
     region: str
+    sido: str | None
     city: str | None
     address: str | None
     opening_hours: str | None
