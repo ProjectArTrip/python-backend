@@ -3,10 +3,30 @@ from typing import Final
 
 from arttrip.application.domain.exhibit_hall.exceptions import ExhibitHallError
 from arttrip.application.domain.exhibit_hall.exhibit_hall_type import ExhibitHallType
-from arttrip.application.domain.location.country import DEFAULT_COUNTRY_CODE
 
 MAX_LATITUDE: Final = Decimal(90)
 MAX_LONGITUDE: Final = Decimal(180)
+SIDO_ALIASES: Final[dict[str, tuple[str, ...]]] = {
+    "서울특별시": ("서울", "서울시"),
+    "부산광역시": ("부산", "부산시"),
+    "대구광역시": ("대구", "대구시"),
+    "인천광역시": ("인천", "인천시"),
+    "대전광역시": ("대전", "대전시"),
+    "울산광역시": ("울산", "울산시"),
+    "세종특별자치시": ("세종", "세종시"),
+    "경기도": ("경기",),
+    "강원특별자치도": ("강원", "강원도"),
+    "충청북도": ("충북",),
+    "충청남도": ("충남",),
+    "전북특별자치도": ("전북", "전라북도"),
+    "전남광주통합특별시": ("광주", "광주광역시", "광주특별시", "전남", "전라남도"),
+    "경상북도": ("경북",),
+    "경상남도": ("경남",),
+    "제주특별자치도": ("제주", "제주도"),
+}
+SIDO_BY_NAME: Final[dict[str, str]] = {
+    alias: name for name, aliases in SIDO_ALIASES.items() for alias in (name, *aliases)
+}
 
 
 class ExhibitHall:
@@ -19,11 +39,9 @@ class ExhibitHall:
         detail_address: str | None,
         postal_code: str | None,
         sido: str | None,
-        sigungu: str | None,
-        dong: str | None,
+        sigugun: str | None,
+        dongmyun: str | None,
         phone: str | None,
-        region: str,
-        country_code: str,
         homepage_url: str | None,
         latitude: Decimal,
         longitude: Decimal,
@@ -38,11 +56,9 @@ class ExhibitHall:
         self.detail_address = detail_address
         self.postal_code = postal_code
         self.sido = sido
-        self.sigungu = sigungu
-        self.dong = dong
+        self.sigugun = sigugun
+        self.dongmyun = dongmyun
         self.phone = phone
-        self.region = region
-        self.country_code = country_code
         self.homepage_url = homepage_url
         self.latitude = latitude
         self.longitude = longitude
@@ -55,17 +71,11 @@ class ExhibitHall:
     def id(self) -> int | None:
         return self._id
 
-    @property
-    def is_domestic(self) -> bool:
-        return self.country_code == DEFAULT_COUNTRY_CODE
-
     @classmethod
     def create(
         cls,
         *,
         name: str,
-        country_code: str,
-        region: str,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -79,11 +89,9 @@ class ExhibitHall:
             detail_address=None,
             postal_code=None,
             sido=None,
-            sigungu=None,
-            dong=None,
+            sigugun=None,
+            dongmyun=None,
             phone=phone,
-            region=region,
-            country_code=country_code,
             homepage_url=None,
             latitude=latitude,
             longitude=longitude,
@@ -94,8 +102,6 @@ class ExhibitHall:
         )
         hall.revise(
             name=name,
-            country_code=country_code,
-            region=region,
             address=address,
             opening_hours=opening_hours,
             phone=phone,
@@ -108,8 +114,6 @@ class ExhibitHall:
         self,
         *,
         name: str,
-        country_code: str,
-        region: str,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -121,10 +125,22 @@ class ExhibitHall:
         if abs(latitude) > MAX_LATITUDE or abs(longitude) > MAX_LONGITUDE:
             raise ExhibitHallError.invalid_coordinates()
         self.name = name.strip()
-        self.country_code = country_code
-        self.region = region.strip()
+        self.sido, self.sigugun = read_sido_and_sigugun(address)
         self.address = address
         self.opening_hours = opening_hours
         self.phone = phone
         self.latitude = latitude
         self.longitude = longitude
+
+
+def read_sido_and_sigugun(address: str | None) -> tuple[str | None, str | None]:
+    words = address.split() if address is not None else []
+    sido = SIDO_BY_NAME.get(words[0]) if words else None
+    if sido is None:
+        return None, None
+    if len(words) < 2 or not words[1].endswith(("시", "군", "구")):
+        return sido, None
+    sigugun = words[1]
+    if len(words) > 2 and sigugun.endswith("시") and words[2].endswith("구"):
+        sigugun = f"{sigugun} {words[2]}"
+    return sido, sigugun

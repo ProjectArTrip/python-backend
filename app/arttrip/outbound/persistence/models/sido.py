@@ -8,15 +8,15 @@ from sqlalchemy import (
     UniqueConstraint,
 )
 
-from arttrip.application.domain.location.region import Region
+from arttrip.application.domain.location.sido import Sido
 from arttrip.outbound.persistence.registry import mapper_registry
 from arttrip.outbound.persistence.timestamps import (
     created_at_column,
     updated_at_column,
 )
 
-region_table = Table(
-    "region",
+sido_table = Table(
+    "sido",
     mapper_registry.metadata,
     Column("id", Integer, Identity(always=False), primary_key=True),
     Column("name", String(255), nullable=False),
@@ -28,12 +28,12 @@ region_table = Table(
     UniqueConstraint("display_order"),
 )
 
-CheckConstraint(region_table.c.display_order >= 0, name="display_order")
+CheckConstraint(sido_table.c.display_order >= 0, name="display_order")
 
 
-def map_region_table() -> None:
+def map_sido_table() -> None:
     mapper_registry.map_imperatively(
-        Region,
-        region_table,
-        properties={"_id": region_table.c.id},
+        Sido,
+        sido_table,
+        properties={"_id": sido_table.c.id},
     )

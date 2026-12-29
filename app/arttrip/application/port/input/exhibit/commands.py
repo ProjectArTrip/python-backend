@@ -13,8 +13,6 @@ class UpdateExhibitCommand:
     start_date: date | None
     end_date: date | None
     hall_name: str
-    country_name: str
-    region: str
     address: str | None
     opening_hours: str | None
     phone: str | None
@@ -22,7 +20,6 @@ class UpdateExhibitCommand:
     longitude: Decimal | None
     genre_names: frozenset[str]
     style_names: frozenset[str]
-    is_domestic: bool | None
 
 
 @dataclass(frozen=True)
@@ -34,8 +31,6 @@ class CreateExhibitCommand:
     start_date: date | None
     end_date: date | None
     hall_name: str
-    country_name: str
-    region: str
     address: str | None
     opening_hours: str | None
     phone: str | None
@@ -43,7 +38,6 @@ class CreateExhibitCommand:
     longitude: Decimal
     genre_names: frozenset[str]
     style_names: frozenset[str]
-    is_domestic: bool | None
 
 
 @dataclass(frozen=True)

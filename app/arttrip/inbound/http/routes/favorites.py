@@ -65,15 +65,7 @@ def list_favorites(
     use_case: ListFavoritesUseCaseDep,
     params: Annotated[FavoriteListParams, Query()],
 ) -> FavoriteListResponse:
-    criteria = ExhibitFilter(
-        domestic=params.domestic,
-        country_code=(
-            params.country_code.upper() if params.country_code is not None else None
-        ),
-        regions=frozenset({params.region})
-        if params.region is not None
-        else frozenset(),
-    )
+    criteria = ExhibitFilter(sido=params.sido)
     result = use_case.list_favorites(
         ListFavoritesQuery(
             user_id=current_user.user_id,

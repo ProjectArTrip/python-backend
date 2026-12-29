@@ -7,7 +7,7 @@ from pydantic import Field
 from arttrip.application.domain.review.review import MAX_IMAGES
 from arttrip.application.domain.review.review_status import ReviewStatus
 from arttrip.inbound.http.pagination import DEFAULT_PAGE_SIZE, CursorId, PageSize
-from arttrip.inbound.http.schemas.base import ApiModel
+from arttrip.inbound.http.schemas.base import ApiModel, QueryParams
 
 REVIEW_CONTENT_INPUT_MAX_LENGTH: Final = 2000
 
@@ -41,7 +41,7 @@ class ReviewResponse(ApiModel):
     updated_at: datetime
 
 
-class ReviewPageParams(ApiModel):
+class ReviewPageParams(QueryParams):
     cursor: CursorId = None
     size: PageSize = DEFAULT_PAGE_SIZE
 

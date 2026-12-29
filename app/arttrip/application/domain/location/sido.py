@@ -1,4 +1,4 @@
-class Region:
+class Sido:
     def __init__(
         self,
         *,

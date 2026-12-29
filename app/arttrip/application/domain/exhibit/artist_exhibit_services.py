@@ -5,7 +5,6 @@ from arttrip.application.domain.exhibit.exhibit_factory import (
     find_keywords,
     new_exhibit,
     new_hall,
-    resolve_country,
 )
 from arttrip.application.domain.exhibit.exhibit_filter import ExhibitFilter
 from arttrip.application.domain.exhibit.exhibit_management_services import (
@@ -55,18 +54,13 @@ class RegisterArtistExhibitService(RegisterArtistExhibitUseCase):
             artist = load_current_user(uow.users, command.artist_id)
             artist.ensure_artist()
 
-            country = resolve_country(
-                uow,
-                name=exhibit_input.country_name,
-                is_domestic=exhibit_input.is_domestic,
-            )
             keywords = [
                 *find_keywords(uow, KeywordType.GENRE, exhibit_input.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, exhibit_input.style_names),
             ]
             hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
-                hall = new_hall(exhibit_input, country_code=country.code)
+                hall = new_hall(exhibit_input)
             elif hall.id is not None and uow.exhibits.exists_same(
                 hall_id=hall.id, title=title, start_date=exhibit_input.start_date
             ):
@@ -103,7 +97,6 @@ class ListArtistExhibitsService(ListArtistExhibitsUseCase):
                 search=ExhibitSearch(
                     criteria=ExhibitFilter(), owner_id=query.artist_id
                 ),
-                country_name=None,
                 sort=ExhibitSortField.CREATED_AT,
                 direction=SortDirection.DESC,
                 paging=query.paging,
@@ -130,18 +123,13 @@ class UpdateArtistExhibitService(UpdateArtistExhibitUseCase):
                 raise ExhibitError.not_found()
             exhibit.ensure_owned_by(command.artist_id)
 
-            country = resolve_country(
-                uow,
-                name=exhibit_input.country_name,
-                is_domestic=exhibit_input.is_domestic,
-            )
             keywords = [
                 *find_keywords(uow, KeywordType.GENRE, exhibit_input.genre_names),
                 *find_keywords(uow, KeywordType.STYLE, exhibit_input.style_names),
             ]
             hall = uow.exhibit_halls.find_hall_by_name(hall_name)
             if hall is None:
-                hall = new_hall(exhibit_input, country_code=country.code)
+                hall = new_hall(exhibit_input)
 
             exhibit.revise(
                 title=exhibit_input.title.strip(),

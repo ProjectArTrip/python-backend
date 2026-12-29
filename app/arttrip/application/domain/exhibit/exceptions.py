@@ -18,13 +18,6 @@ class ExhibitError(DomainException):
         )
 
     @classmethod
-    def unknown_country(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_COUNTRY_UNKNOWN",
-            message="지원하지 않는 나라입니다.",
-        )
-
-    @classmethod
     def title_required(cls) -> "ExhibitError":
         return cls(code="EXHIBIT_TITLE_REQUIRED", message="전시 제목을 입력하세요.")
 
@@ -51,30 +44,9 @@ class ExhibitError(DomainException):
         )
 
     @classmethod
-    def domestic_mismatch(cls) -> "ExhibitError":
+    def unknown_sido(cls) -> "ExhibitError":
         return cls(
-            code="EXHIBIT_COUNTRY_DOMESTIC_MISMATCH",
-            message="해외 전시에는 한국을 고를 수 없습니다.",
-        )
-
-    @classmethod
-    def region_requires_domestic(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_REGION_REQUIRES_DOMESTIC",
-            message="지역 필터는 국내 전시에서만 쓸 수 있습니다.",
-        )
-
-    @classmethod
-    def country_conflicts_with_domestic(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_COUNTRY_CONFLICTS_WITH_DOMESTIC",
-            message="국내 전시 여부와 선택한 나라가 맞지 않습니다.",
-        )
-
-    @classmethod
-    def unknown_region(cls) -> "ExhibitError":
-        return cls(
-            code="EXHIBIT_REGION_UNKNOWN",
+            code="EXHIBIT_SIDO_UNKNOWN",
             message="지원하지 않는 지역입니다.",
         )
 

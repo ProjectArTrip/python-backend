@@ -14,8 +14,6 @@ class GetCurationQuery:
 @dataclass(frozen=True)
 class PickCurationQuery:
     user_id: int | None
-    domestic: bool | None
-    country_code: str | None
 
 
 @dataclass(frozen=True)

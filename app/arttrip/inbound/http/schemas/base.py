@@ -16,6 +16,10 @@ class ApiModel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
 
 
+class QueryParams(ApiModel):
+    model_config = ConfigDict(extra="forbid")
+
+
 def _uppercase(value: object) -> object:
     return value.upper() if isinstance(value, str) else value
 
@@ -45,12 +49,11 @@ class PageResponse[ItemT](ApiModel):
         )
 
 
-class AdminPageParams(ApiModel):
+class AdminPageParams(QueryParams):
     page: PageIndex = 0
     size: AdminPageSize = DEFAULT_PAGE_SIZE
 
 
-# 앱 사용자용. 관리자용과 size 상한만 다르다 (PageSize 는 MAX_PAGE_SIZE 까지)
-class PageParams(ApiModel):
+class PageParams(QueryParams):
     page: PageIndex = 0
     size: PageSize = DEFAULT_PAGE_SIZE

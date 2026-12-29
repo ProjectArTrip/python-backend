@@ -62,16 +62,10 @@ def get_curation(
 def pick_curation(
     current_user: OptionalUserDep,
     use_case: PickCurationUseCaseDep,
-    domestic: bool | None = None,
-    country_code: Annotated[
-        str | None, Query(alias="countryCode", pattern="^[A-Za-z]{2}$")
-    ] = None,
 ) -> CurationSummaryResponse:
     curation = use_case.pick_curation(
         PickCurationQuery(
             user_id=current_user.user_id if current_user is not None else None,
-            domestic=domestic,
-            country_code=country_code.upper() if country_code is not None else None,
         )
     )
     return CurationSummaryResponse(

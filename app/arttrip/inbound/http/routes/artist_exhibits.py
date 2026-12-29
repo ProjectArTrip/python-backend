@@ -45,8 +45,6 @@ router = APIRouter()
         ExhibitError.invalid_schedule,
         ExhibitHallError.name_required,
         ExhibitHallError.invalid_coordinates,
-        ExhibitError.domestic_mismatch,
-        ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,
         ExhibitError.duplicate,
     ),
@@ -98,8 +96,6 @@ def list_artist_exhibits(
         ExhibitError.invalid_schedule,
         ExhibitHallError.name_required,
         ExhibitHallError.invalid_coordinates,
-        ExhibitError.domestic_mismatch,
-        ExhibitError.unknown_country,
         ExhibitError.unknown_keyword,
     ),
 )

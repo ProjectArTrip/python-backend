@@ -24,25 +24,6 @@ CULTURE_INFO_SOURCE: Final = "CULTURE_INFO"
 EXHIBIT_REALM_CODE: Final = "D000"
 SUCCESS_RESULT_CODE: Final = "00"
 SOURCE_DATE_FORMAT: Final = "%Y%m%d"
-DOMESTIC_COUNTRY_NAME: Final = "한국"
-REGION_BY_AREA: Final = {
-    "서울": "서울",
-    "경기": "경기",
-    "충북": "충청",
-    "충남": "충청",
-    "대전": "충청",
-    "세종": "충청",
-    "강원": "강원",
-    "전북": "전라",
-    "전남": "전라",
-    "광주": "전라",
-    "경북": "경상",
-    "경남": "경상",
-    "부산": "경상",
-    "대구": "경상",
-    "울산": "경상",
-    "제주": "제주",
-}
 
 
 class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
@@ -142,7 +123,6 @@ class CultureInfoExhibitSourceAdapter(ExhibitSourcePort):
 
 
 def _to_sourced(seq: str, item: Element) -> SourcedExhibit:
-    area = _text(item, "area")
     return SourcedExhibit(
         source=CULTURE_INFO_SOURCE,
         external_id=seq,
@@ -153,8 +133,6 @@ def _to_sourced(seq: str, item: Element) -> SourcedExhibit:
         start_date=_to_iso_date(_text(item, "startDate")),
         end_date=_to_iso_date(_text(item, "endDate")),
         place_name=_text(item, "place"),
-        country=DOMESTIC_COUNTRY_NAME,
-        region=None if area is None else REGION_BY_AREA.get(area, area),
         address=None,
         phone=None,
         latitude=_text(item, "gpsY"),

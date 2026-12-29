@@ -28,6 +28,7 @@ class ExhibitPort(ABC):
         self,
         *,
         criteria: ExhibitFilter,
+        today: date,
         sort: ExhibitListSort,
         cursor: ExhibitListCursor | None,
         limit: int,
@@ -35,7 +36,7 @@ class ExhibitPort(ABC):
         pass
 
     @abstractmethod
-    def count(self, *, criteria: ExhibitFilter) -> int:
+    def count(self, *, criteria: ExhibitFilter, today: date) -> int:
         pass
 
     @abstractmethod

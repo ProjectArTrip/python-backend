@@ -33,9 +33,7 @@ root_router.include_router(
 root_router.include_router(
     users.router, prefix="/users", tags=["users"], include_in_schema=False
 )
-root_router.include_router(
-    keywords.router, prefix="/keywords", tags=["keywords"], include_in_schema=False
-)
+root_router.include_router(keywords.router, prefix="/keywords", tags=["keywords"])
 root_router.include_router(exhibits.router, prefix="/exhibits", tags=["exhibits"])
 root_router.include_router(
     artist_applications.router,

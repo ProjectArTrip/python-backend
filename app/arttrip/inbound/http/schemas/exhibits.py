@@ -6,8 +6,8 @@ from pydantic import Field
 from arttrip.application.domain.exhibit.exhibit_list_sort import ExhibitListSort
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.inbound.http.pagination import DEFAULT_PAGE_SIZE, PageSize
-from arttrip.inbound.http.query_params import CountryCode, SearchText
-from arttrip.inbound.http.schemas.base import ApiModel
+from arttrip.inbound.http.query_params import AreaName, SearchText
+from arttrip.inbound.http.schemas.base import ApiModel, QueryParams
 
 MAX_FILTER_VALUE: Final = 20
 CURSOR_MAX_LENGTH: Final = 200
@@ -20,15 +20,16 @@ class ExhibitHallResponse(ApiModel):
     homepage_url: str | None
     opening_hours: str | None
     closed_days: str | None
-    region: str
-    country_code: str
+    sido: str | None
+    sigugun: str | None
     latitude: float
     longitude: float
 
 
 class ExhibitHallSummaryResponse(ApiModel):
     name: str
-    region: str
+    sido: str | None
+    sigugun: str | None
 
 
 class ExhibitDetailResponse(ApiModel):
@@ -67,33 +68,23 @@ class RecentExhibitListResponse(ApiModel):
     exhibits: list[ExhibitSummaryResponse]
 
 
-class CountryResponse(ApiModel):
-    country_code: str
-    name: str
-
-
-class CountryListResponse(ApiModel):
-    countries: list[CountryResponse]
-
-
-class RegionResponse(ApiModel):
-    region: str
+class SidoResponse(ApiModel):
+    sido: str
     image_url: str | None
 
 
-class RegionListResponse(ApiModel):
-    regions: list[RegionResponse]
+class SidoListResponse(ApiModel):
+    sidos: list[SidoResponse]
 
 
-class ExhibitListParams(ApiModel):
+class ExhibitListParams(QueryParams):
     cursor: str | None = Field(default=None, max_length=CURSOR_MAX_LENGTH)
     sort: ExhibitListSort = ExhibitListSort.POPULAR
     size: PageSize = DEFAULT_PAGE_SIZE
-    q: SearchText = None
+    keyword: SearchText = None
     start_date: date | None = None
     end_date: date | None = None
-    domestic: bool | None = None
-    country_code: CountryCode = None
-    region: list[str] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
+    sido: AreaName = None
+    sigugun: AreaName = None
     genre_ids: list[int] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
     style_ids: list[int] | None = Field(default=None, max_length=MAX_FILTER_VALUE)

@@ -48,10 +48,7 @@ class RedisTodayExhibitCacheAdapter(TodayExhibitCachePort):
 
     @staticmethod
     def _key(day: date, criteria: ExhibitFilter) -> str:
-        return (
-            f"{KEY_PREFIX}{day.isoformat()}"
-            f":{criteria.domestic}:{criteria.country_code}:{','.join(sorted(criteria.regions))}"
-        )
+        return f"{KEY_PREFIX}{day.isoformat()}:{criteria.sido or ''}"
 
 
 def _decode(raw: str) -> list[int]:

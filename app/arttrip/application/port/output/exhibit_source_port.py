@@ -15,8 +15,6 @@ class SourcedExhibit:
     start_date: str | None
     end_date: str | None
     place_name: str | None
-    country: str | None
-    region: str | None
     address: str | None
     phone: str | None
     latitude: str | None

@@ -29,7 +29,7 @@ def list_exhibit_halls(
     result = use_case.search_exhibit_halls(
         SearchExhibitHallsQuery(
             keyword=keyword or None,
-            region=params.region,
+            sido=params.sido,
             paging=PageRequest(page=params.page, size=params.size),
         )
     )
@@ -39,7 +39,8 @@ def list_exhibit_halls(
             ExhibitHallListItemResponse(
                 exhibit_hall_id=item.exhibit_hall_id,
                 name=item.name,
-                region=item.region,
+                sido=item.sido,
+                sigugun=item.sigugun,
                 hall_type=item.hall_type,
                 image_url=item.image_url,
             )
