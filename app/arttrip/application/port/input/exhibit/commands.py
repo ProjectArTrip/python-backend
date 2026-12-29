@@ -13,9 +13,6 @@ class UpdateExhibitCommand:
     start_date: date | None
     end_date: date | None
     hall_name: str
-    region: str
-    sido: str | None
-    city: str | None
     address: str | None
     opening_hours: str | None
     phone: str | None
@@ -34,9 +31,6 @@ class CreateExhibitCommand:
     start_date: date | None
     end_date: date | None
     hall_name: str
-    region: str
-    sido: str | None
-    city: str | None
     address: str | None
     opening_hours: str | None
     phone: str | None

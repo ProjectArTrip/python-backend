@@ -22,10 +22,11 @@ from arttrip.inbound.http.dependencies.exhibit import (
     GetExhibitUseCaseDep,
     ListExhibitsUseCaseDep,
 )
-from arttrip.inbound.http.dependencies.location import ListDomesticRegionsUseCaseDep
+from arttrip.inbound.http.dependencies.location import ListSidosUseCaseDep
 from arttrip.inbound.http.docs.exhibits import (
     LIST_EXHIBITS_DESCRIPTION,
     LIST_EXHIBITS_SUMMARY,
+    LIST_SIDOS_SUMMARY,
 )
 from arttrip.inbound.http.openapi import AUTHENTICATION_ERRORS, error_responses
 from arttrip.inbound.http.schemas.exhibits import (
@@ -35,19 +36,19 @@ from arttrip.inbound.http.schemas.exhibits import (
     ExhibitListParams,
     ExhibitListResponse,
     ExhibitSummaryResponse,
-    RegionListResponse,
-    RegionResponse,
+    SidoListResponse,
+    SidoResponse,
 )
 
 router = APIRouter()
 
 
-@router.get("/regions", response_model=RegionListResponse, include_in_schema=False)
-def list_regions(use_case: ListDomesticRegionsUseCaseDep) -> RegionListResponse:
-    return RegionListResponse(
-        regions=[
-            RegionResponse(region=region.name, image_url=region.image_url)
-            for region in use_case.list_domestic_regions()
+@router.get("/sidos", summary=LIST_SIDOS_SUMMARY, response_model=SidoListResponse)
+def list_sidos(use_case: ListSidosUseCaseDep) -> SidoListResponse:
+    return SidoListResponse(
+        sidos=[
+            SidoResponse(sido=sido.name, image_url=sido.image_url)
+            for sido in use_case.list_sidos()
         ]
     )
 
@@ -83,9 +84,8 @@ def get_exhibit(
             homepage_url=hall.homepage_url,
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
-            region=hall.region,
             sido=hall.sido,
-            city=hall.city,
+            sigugun=hall.sigugun,
             latitude=float(hall.latitude),
             longitude=float(hall.longitude),
         ),
@@ -102,7 +102,7 @@ def get_exhibit(
     responses=error_responses(
         *AUTHENTICATION_ERRORS,
         ExhibitError.invalid_period,
-        ExhibitError.unknown_region,
+        ExhibitError.unknown_sido,
         ExhibitError.invalid_cursor,
     ),
 )
@@ -116,9 +116,8 @@ def list_exhibits(
         search_text=search_text or None,
         period_start=params.start_date,
         period_end=params.end_date,
-        regions=frozenset(params.region or ()),
-        sidos=frozenset(params.sido or ()),
-        cities=frozenset(params.city or ()),
+        sido=params.sido,
+        sigugun=params.sigugun,
         genre_ids=frozenset(params.genre_ids or ()),
         style_ids=frozenset(params.style_ids or ()),
     )
@@ -153,9 +152,8 @@ def to_exhibit_summary_response(exhibit: ExhibitSummary) -> ExhibitSummaryRespon
         end_date=exhibit.end_date,
         hall=ExhibitHallSummaryResponse(
             name=exhibit.hall.name,
-            region=exhibit.hall.region,
             sido=exhibit.hall.sido,
-            city=exhibit.hall.city,
+            sigugun=exhibit.hall.sigugun,
         ),
         is_favorite=exhibit.is_favorite,
     )

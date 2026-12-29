@@ -1,17 +1,15 @@
-from arttrip.application.port.input.location.results import RegionView
-from arttrip.application.port.input.location.use_cases import (
-    ListDomesticRegionsUseCase,
-)
+from arttrip.application.port.input.location.results import SidoView
+from arttrip.application.port.input.location.use_cases import ListSidosUseCase
 from arttrip.application.port.output.unit_of_work import UnitOfWork
 
 
-class ListDomesticRegionsService(ListDomesticRegionsUseCase):
+class ListSidosService(ListSidosUseCase):
     def __init__(self, *, uow: UnitOfWork) -> None:
         self._uow = uow
 
-    def list_domestic_regions(self) -> list[RegionView]:
+    def list_sidos(self) -> list[SidoView]:
         with self._uow as uow:
             return [
-                RegionView(name=region.name, image_url=region.image_url)
-                for region in uow.locations.list_regions()
+                SidoView(name=sido.name, image_url=sido.image_url)
+                for sido in uow.locations.list_sidos()
             ]

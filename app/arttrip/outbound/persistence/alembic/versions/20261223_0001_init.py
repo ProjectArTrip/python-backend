@@ -43,15 +43,32 @@ STYLES = [
     "사운드기반",
     "퍼포먼스",
 ]
-REGIONS = ["서울", "경기", "충청", "강원", "전라", "경상", "제주"]
+SIDOS = [
+    "서울특별시",
+    "부산광역시",
+    "대구광역시",
+    "인천광역시",
+    "대전광역시",
+    "울산광역시",
+    "세종특별자치시",
+    "경기도",
+    "강원특별자치도",
+    "충청북도",
+    "충청남도",
+    "전북특별자치도",
+    "전남광주통합특별시",
+    "경상북도",
+    "경상남도",
+    "제주특별자치도",
+]
 
 keyword_table = sa.table(
     "keyword",
     sa.column("name", sa.String),
     sa.column("type", sa.String),
 )
-region_table = sa.table(
-    "region",
+sido_table = sa.table(
+    "sido",
     sa.column("name", sa.String),
     sa.column("display_order", sa.Integer),
     sa.column("created_at", sa.DateTime(timezone=True)),
@@ -170,7 +187,6 @@ def upgrade() -> None:
         sa.Column("sigugun", sa.String(length=255), nullable=True),
         sa.Column("dongmyun", sa.String(length=255), nullable=True),
         sa.Column("phone", sa.String(length=255), nullable=True),
-        sa.Column("region", sa.String(length=255), nullable=False),
         sa.Column("homepage_url", sa.String(length=1024), nullable=True),
         sa.Column("latitude", sa.Numeric(precision=9, scale=7), nullable=False),
         sa.Column("longitude", sa.Numeric(precision=10, scale=7), nullable=False),
@@ -210,7 +226,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_exhibit_hall")),
     )
     op.create_index(
-        op.f("ix_exhibit_hall_region"), "exhibit_hall", ["region"], unique=False
+        op.f("ix_exhibit_hall_sido"), "exhibit_hall", ["sido"], unique=False
     )
     op.create_table(
         "keyword",
@@ -293,7 +309,7 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_push_dispatch")),
     )
     op.create_table(
-        "region",
+        "sido",
         sa.Column("id", sa.Integer(), sa.Identity(always=False), nullable=False),
         sa.Column("name", sa.String(length=255), nullable=False),
         sa.Column("image_url", sa.String(length=1024), nullable=True),
@@ -308,10 +324,10 @@ def upgrade() -> None:
             postgresql.TIMESTAMP(timezone=True, precision=6),
             nullable=False,
         ),
-        sa.CheckConstraint("display_order >= 0", name=op.f("ck_region_display_order")),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_region")),
-        sa.UniqueConstraint("display_order", name=op.f("uq_region_display_order")),
-        sa.UniqueConstraint("name", name=op.f("uq_region_name")),
+        sa.CheckConstraint("display_order >= 0", name=op.f("ck_sido_display_order")),
+        sa.PrimaryKeyConstraint("id", name=op.f("pk_sido")),
+        sa.UniqueConstraint("display_order", name=op.f("uq_sido_display_order")),
+        sa.UniqueConstraint("name", name=op.f("uq_sido_name")),
     )
     op.create_table(
         "users",
@@ -1061,10 +1077,10 @@ def upgrade() -> None:
         + [{"name": name, "type": "STYLE"} for name in STYLES],
     )
     op.bulk_insert(
-        region_table,
+        sido_table,
         [
             {"name": name, "display_order": order, "created_at": now, "updated_at": now}
-            for order, name in enumerate(REGIONS)
+            for order, name in enumerate(SIDOS)
         ],
     )
     op.bulk_insert(
@@ -1141,11 +1157,11 @@ def downgrade() -> None:
     op.drop_table("artist_application")
     op.drop_table("artist")
     op.drop_table("users")
-    op.drop_table("region")
+    op.drop_table("sido")
     op.drop_table("push_dispatch")
     op.drop_table("maintenance")
     op.drop_table("keyword")
-    op.drop_index(op.f("ix_exhibit_hall_region"), table_name="exhibit_hall")
+    op.drop_index(op.f("ix_exhibit_hall_sido"), table_name="exhibit_hall")
     op.drop_table("exhibit_hall")
     op.drop_table("curation")
     op.drop_table("banned_word")

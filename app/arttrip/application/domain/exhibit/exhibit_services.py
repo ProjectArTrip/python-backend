@@ -72,7 +72,7 @@ class ListExhibitsService(ListExhibitsUseCase):
         today = to_service_date(datetime.now(UTC))
 
         with self._uow as uow:
-            _ensure_known_regions(uow, query.criteria.regions)
+            _ensure_known_sido(uow, query.criteria.sido)
             rows = uow.exhibits.list_page(
                 criteria=query.criteria,
                 today=today,
@@ -159,9 +159,8 @@ def _to_detail(
             homepage_url=hall.homepage_url,
             opening_hours=hall.opening_hours,
             closed_days=hall.closed_days,
-            region=hall.region,
             sido=hall.sido,
-            city=hall.sigugun,
+            sigugun=hall.sigugun,
             latitude=hall.latitude,
             longitude=hall.longitude,
         ),
@@ -185,17 +184,18 @@ def to_exhibit_summary(
         end_date=exhibit.end_date,
         hall=ExhibitHallSummary(
             name=exhibit.hall.name,
-            region=exhibit.hall.region,
             sido=exhibit.hall.sido,
-            city=exhibit.hall.sigugun,
+            sigugun=exhibit.hall.sigugun,
         ),
         is_favorite=is_favorite,
     )
 
 
-def _ensure_known_regions(uow: UnitOfWork, regions: frozenset[str]) -> None:
-    if regions - {known.name for known in uow.locations.list_regions()}:
-        raise ExhibitError.unknown_region()
+def _ensure_known_sido(uow: UnitOfWork, sido: str | None) -> None:
+    if sido is None:
+        return
+    if sido not in {known.name for known in uow.locations.list_sidos()}:
+        raise ExhibitError.unknown_sido()
 
 
 def to_exhibit_summaries(

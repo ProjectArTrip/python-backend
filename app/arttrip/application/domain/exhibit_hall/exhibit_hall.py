@@ -21,7 +21,6 @@ class ExhibitHall:
         sigugun: str | None,
         dongmyun: str | None,
         phone: str | None,
-        region: str,
         homepage_url: str | None,
         latitude: Decimal,
         longitude: Decimal,
@@ -39,7 +38,6 @@ class ExhibitHall:
         self.sigugun = sigugun
         self.dongmyun = dongmyun
         self.phone = phone
-        self.region = region
         self.homepage_url = homepage_url
         self.latitude = latitude
         self.longitude = longitude
@@ -57,9 +55,6 @@ class ExhibitHall:
         cls,
         *,
         name: str,
-        region: str,
-        sido: str | None,
-        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -72,11 +67,10 @@ class ExhibitHall:
             address=address,
             detail_address=None,
             postal_code=None,
-            sido=sido,
-            sigugun=sigugun,
+            sido=None,
+            sigugun=None,
             dongmyun=None,
             phone=phone,
-            region=region,
             homepage_url=None,
             latitude=latitude,
             longitude=longitude,
@@ -87,9 +81,6 @@ class ExhibitHall:
         )
         hall.revise(
             name=name,
-            region=region,
-            sido=sido,
-            sigugun=sigugun,
             address=address,
             opening_hours=opening_hours,
             phone=phone,
@@ -102,9 +93,6 @@ class ExhibitHall:
         self,
         *,
         name: str,
-        region: str,
-        sido: str | None,
-        sigugun: str | None,
         address: str | None,
         opening_hours: str | None,
         phone: str | None,
@@ -116,11 +104,21 @@ class ExhibitHall:
         if abs(latitude) > MAX_LATITUDE or abs(longitude) > MAX_LONGITUDE:
             raise ExhibitHallError.invalid_coordinates()
         self.name = name.strip()
-        self.region = region.strip()
-        self.sido = (sido.strip() or None) if sido is not None else None
-        self.sigugun = (sigugun.strip() or None) if sigugun is not None else None
+        self.sido, self.sigugun = read_sido_and_sigugun(address)
         self.address = address
         self.opening_hours = opening_hours
         self.phone = phone
         self.latitude = latitude
         self.longitude = longitude
+
+
+def read_sido_and_sigugun(address: str | None) -> tuple[str | None, str | None]:
+    words = address.split() if address is not None else []
+    if len(words) < 2:
+        return (words[0] if words else None), None
+    sido, sigugun, *rest = words
+    if not sigugun.endswith(("시", "군", "구")):
+        return sido, None
+    if rest and sigugun.endswith("시") and rest[0].endswith("구"):
+        sigugun = f"{sigugun} {rest[0]}"
+    return sido, sigugun

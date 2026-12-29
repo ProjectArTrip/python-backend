@@ -27,9 +27,8 @@ class AdminExhibitListItemResponse(ApiModel):
     exhibit_id: int
     title: str | None
     exhibit_period: str
-    region: str
     sido: str | None
-    city: str | None
+    sigugun: str | None
     genres: list[str]
     status: ExhibitStatus
     hall_name: str
@@ -46,9 +45,8 @@ class AdminExhibitDetailResponse(ApiModel):
     status: ExhibitStatus
     exhibit_hall_id: int
     exhibit_hall_name: str
-    region: str
     sido: str | None
-    city: str | None
+    sigugun: str | None
     address: str | None
     opening_hours: str | None
     phone: str | None
@@ -80,9 +78,6 @@ class ExhibitFormRequest(ApiModel):
     end_date: Annotated[date | None, EmptyAsNone] = None
     status: ExhibitStatus | None = None
     exhibit_hall_name: str = Field(min_length=1, max_length=255)
-    region: str = Field(default="", max_length=255)
-    sido: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
-    city: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     address: Annotated[str | None, EmptyAsNone] = Field(default=None, max_length=255)
     opening_hours: Annotated[str | None, EmptyAsNone] = Field(
         default=None, max_length=500
@@ -111,9 +106,6 @@ class CreateExhibitRequest(ExhibitFormRequest):
             start_date=self.start_date,
             end_date=self.end_date,
             hall_name=self.exhibit_hall_name,
-            region=self.region,
-            sido=self.sido,
-            city=self.city,
             address=self.address,
             opening_hours=self.opening_hours,
             phone=self.phone,
@@ -133,9 +125,6 @@ class ExhibitDraftRow(ApiModel):
     start_date: DraftValue = None
     end_date: DraftValue = None
     exhibit_hall_name: DraftValue = None
-    region: DraftValue = None
-    sido: DraftValue = None
-    city: DraftValue = None
     address: DraftValue = None
     opening_hours: DraftValue = None
     phone: DraftValue = None
@@ -194,7 +183,7 @@ class AdminExhibitSearchParams(AdminPageParams):
     status: list[ExhibitStatus] | None = Field(
         default=None, max_length=len(ExhibitStatus)
     )
-    region: SearchText = None
+    sido: SearchText = None
     genre: list[str] | None = Field(default=None, max_length=MAX_GENRE_FILTERS)
     start_date: date | None = None
     end_date: date | None = None

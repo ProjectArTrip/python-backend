@@ -24,3 +24,12 @@ class TestExhibitFilter:
 
         # then
         assert criteria.period_start == criteria.period_end
+
+    def test_시작일_없이_종료일만_보내면_거부한다(self) -> None:
+        # given
+        # when
+        with pytest.raises(DomainException) as raised:
+            ExhibitFilter(period_end=date(2026, 12, 31))
+
+        # then
+        assert raised.value.code == "EXHIBIT_PERIOD_INVALID"

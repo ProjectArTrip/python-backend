@@ -53,10 +53,7 @@ class ListTodayExhibitsService(ListTodayExhibitsUseCase):
         self, query: ListTodayExhibitsQuery
     ) -> tuple[ExhibitSummary, ...]:
         today = to_service_date(datetime.now(UTC))
-        criteria = ExhibitFilter(
-            period_start=today,
-            period_end=today,
-        )
+        criteria = ExhibitFilter(ongoing_on=today)
         with self._uow as uow:
             exhibit_ids = self._cache.find(day=today, criteria=criteria)
             if exhibit_ids is None:

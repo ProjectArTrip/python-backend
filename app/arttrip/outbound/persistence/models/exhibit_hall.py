@@ -32,7 +32,6 @@ exhibit_hall_table = Table(
     Column("sigugun", String(255), nullable=True),
     Column("dongmyun", String(255), nullable=True),
     Column("phone", String(255), nullable=True),
-    Column("region", String(255), nullable=False),
     Column("homepage_url", String(1024), nullable=True),
     Column("latitude", Numeric(9, 7), nullable=False),
     Column("longitude", Numeric(10, 7), nullable=False),
@@ -54,7 +53,7 @@ exhibit_hall_table = Table(
     ),
     created_at_column(nullable=True),
     updated_at_column(nullable=True),
-    Index(None, "region"),
+    Index(None, "sido"),
 )
 
 CheckConstraint(exhibit_hall_table.c.latitude.between(-90, 90), name="latitude")

@@ -9,16 +9,14 @@ class ExhibitFilter:
     search_text: str | None = None
     period_start: date | None = None
     period_end: date | None = None
-    regions: frozenset[str] = field(default_factory=frozenset)
-    sidos: frozenset[str] = field(default_factory=frozenset)
-    cities: frozenset[str] = field(default_factory=frozenset)
+    ongoing_on: date | None = None
+    sido: str | None = None
+    sigugun: str | None = None
     genre_ids: frozenset[int] = field(default_factory=frozenset)
     style_ids: frozenset[int] = field(default_factory=frozenset)
 
     def __post_init__(self) -> None:
-        if (
-            self.period_start is not None
-            and self.period_end is not None
-            and self.period_start > self.period_end
-        ):
+        if self.period_end is None:
+            return
+        if self.period_start is None or self.period_start > self.period_end:
             raise ExhibitError.invalid_period()

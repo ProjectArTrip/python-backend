@@ -26,7 +26,6 @@ def exhibit_between(start_date: date | None, end_date: date | None) -> Exhibit:
         sigugun=None,
         dongmyun=None,
         phone=None,
-        region="파리",
         homepage_url=None,
         latitude=Decimal("48.8600"),
         longitude=Decimal("2.3266"),
@@ -160,9 +159,6 @@ class TestExhibit:
         with pytest.raises(DomainException) as raised:
             hall.revise(
                 name="오르세 미술관",
-                region="파리",
-                sido=None,
-                sigugun=None,
                 address=None,
                 opening_hours=None,
                 phone=None,
@@ -202,9 +198,6 @@ class TestExhibit:
         with pytest.raises(DomainException) as raised:
             ExhibitHall.create(
                 name="새 전시관",
-                region="파리",
-                sido=None,
-                sigugun=None,
                 address=None,
                 opening_hours=None,
                 phone=None,
@@ -237,3 +230,46 @@ class TestExhibit:
 
         # then
         assert raised.value.code == "EXHIBIT_NOT_FOUND"
+
+    def test_주소가_비어_있는_전시관은_시도와_시군구를_비워_둔다(self) -> None:
+        # given
+        blank_address = "   "
+
+        # when
+        hall = ExhibitHall.create(
+            name="새 전시관",
+            address=blank_address,
+            opening_hours=None,
+            phone=None,
+            latitude=Decimal("0"),
+            longitude=Decimal("0"),
+        )
+
+        # then
+        assert (hall.sido, hall.sigugun) == (None, None)
+
+    @pytest.mark.parametrize(
+        ("address", "sigugun"),
+        [
+            ("충청북도 청주시 상당구 상당로 314", "청주시 상당구"),
+            ("서울특별시 중구 세종대로 110", "중구"),
+            ("제주특별자치도 제주시 구좌읍 해맞이해안로 1", "제주시"),
+            ("세종특별자치시 한누리대로 2130", None),
+            ("경기도", None),
+        ],
+    )
+    def test_시군구는_구가_있는_시만_구까지_읽는다(
+        self, address: str, sigugun: str | None
+    ) -> None:
+        # when
+        hall = ExhibitHall.create(
+            name="새 전시관",
+            address=address,
+            opening_hours=None,
+            phone=None,
+            latitude=Decimal("0"),
+            longitude=Decimal("0"),
+        )
+
+        # then
+        assert hall.sigugun == sigugun

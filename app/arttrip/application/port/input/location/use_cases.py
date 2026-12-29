@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
-from arttrip.application.port.input.location.results import RegionView
+from arttrip.application.port.input.location.results import SidoView
 
 
-class ListDomesticRegionsUseCase(ABC):
+class ListSidosUseCase(ABC):
     @abstractmethod
-    def list_domestic_regions(self) -> list[RegionView]:
+    def list_sidos(self) -> list[SidoView]:
         pass

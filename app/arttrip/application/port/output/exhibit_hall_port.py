@@ -26,12 +26,12 @@ class ExhibitHallPort(ABC):
         *,
         today: date,
         keyword: str | None,
-        region: str | None,
+        sido: str | None,
         offset: int,
         limit: int,
     ) -> list[tuple[ExhibitHall, int]]:
         pass
 
     @abstractmethod
-    def count_halls(self, *, keyword: str | None, region: str | None) -> int:
+    def count_halls(self, *, keyword: str | None, sido: str | None) -> int:
         pass

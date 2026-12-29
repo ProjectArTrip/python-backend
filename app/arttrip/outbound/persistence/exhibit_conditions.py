@@ -14,18 +14,26 @@ from arttrip.outbound.persistence.models import (
 def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool]]:
     conditions: list[ColumnElement[bool]] = []
 
-    if criteria.period_end is not None:
-        conditions.append(exhibit_table.c.start_date <= criteria.period_end)
     if criteria.period_start is not None:
-        conditions.append(exhibit_table.c.end_date >= criteria.period_start)
+        conditions.append(exhibit_table.c.start_date >= criteria.period_start)
+    if criteria.period_end is not None:
+        conditions.append(
+            or_(
+                exhibit_table.c.end_date.is_(None),
+                exhibit_table.c.end_date <= criteria.period_end,
+            )
+        )
+    if criteria.ongoing_on is not None:
+        conditions.append(exhibit_table.c.start_date <= criteria.ongoing_on)
+        conditions.append(build_not_finished_condition(criteria.ongoing_on))
 
     hall_conditions: list[ColumnElement[bool]] = []
-    if criteria.regions:
-        hall_conditions.append(exhibit_hall_table.c.region.in_(criteria.regions))
-    if criteria.sidos:
-        hall_conditions.append(exhibit_hall_table.c.sido.in_(criteria.sidos))
-    if criteria.cities:
-        hall_conditions.append(exhibit_hall_table.c.sigugun.in_(criteria.cities))
+    if criteria.sido is not None:
+        hall_conditions.append(exhibit_hall_table.c.sido == criteria.sido)
+    if criteria.sigugun is not None:
+        hall_conditions.append(
+            exhibit_hall_table.c.sigugun.startswith(criteria.sigugun, autoescape=True)
+        )
     if hall_conditions:
         conditions.append(_hall_matches(*hall_conditions))
 
@@ -43,7 +51,7 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
                 _hall_matches(
                     or_(
                         exhibit_hall_table.c.name.icontains(text, autoescape=True),
-                        exhibit_hall_table.c.region.icontains(text, autoescape=True),
+                        exhibit_hall_table.c.sido.icontains(text, autoescape=True),
                         exhibit_hall_table.c.sigugun.icontains(text, autoescape=True),
                     )
                 ),

@@ -15,9 +15,6 @@ from arttrip.application.port.output.unit_of_work import UnitOfWork
 def new_hall(command: CreateExhibitCommand) -> ExhibitHall:
     return ExhibitHall.create(
         name=command.hall_name.strip(),
-        region=command.region,
-        sido=command.sido,
-        sigugun=command.city,
         address=command.address,
         opening_hours=command.opening_hours,
         phone=command.phone,
@@ -51,9 +48,6 @@ def new_exhibit(
 def revise_hall(hall: ExhibitHall, command: CreateExhibitCommand) -> None:
     hall.revise(
         name=command.hall_name.strip(),
-        region=command.region,
-        sido=command.sido,
-        sigugun=command.city,
         address=command.address,
         opening_hours=command.opening_hours,
         phone=command.phone,

@@ -16,9 +16,8 @@ class HomeGenreParams(QueryParams):
 class HomeExhibitHallResponse(ApiModel):
     exhibit_hall_id: int
     name: str
-    region: str
     sido: str | None
-    city: str | None
+    sigugun: str | None
     ongoing_exhibit_count: int
     image_url: str | None
 

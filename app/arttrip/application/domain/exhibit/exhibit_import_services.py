@@ -47,10 +47,8 @@ class GetExhibitImportGuideService(GetExhibitImportGuideUseCase):
 
     def get_exhibit_import_guide(self) -> ExhibitImportGuide:
         with self._uow as uow:
-            regions = uow.locations.list_regions()
             keywords = uow.keywords.list_all()
             return ExhibitImportGuide(
-                region_names=tuple(region.name for region in regions),
                 genre_names=tuple(
                     keyword.name
                     for keyword in keywords

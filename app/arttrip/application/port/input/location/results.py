@@ -2,6 +2,6 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class RegionView:
+class SidoView:
     name: str
     image_url: str | None

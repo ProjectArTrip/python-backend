@@ -23,12 +23,12 @@ class SearchExhibitHallsService(SearchExhibitHallsUseCase):
         today = to_service_date(datetime.now(UTC))
         with self._uow as uow:
             total = uow.exhibit_halls.count_halls(
-                keyword=query.keyword, region=query.region
+                keyword=query.keyword, sido=query.sido
             )
             rows = uow.exhibit_halls.list_halls(
                 today=today,
                 keyword=query.keyword,
-                region=query.region,
+                sido=query.sido,
                 offset=query.paging.offset,
                 limit=query.paging.size,
             )
@@ -52,9 +52,8 @@ def to_exhibit_hall_search_item(
     return ExhibitHallSearchItem(
         exhibit_hall_id=hall_id,
         name=hall.name,
-        region=hall.region,
         sido=hall.sido,
-        city=hall.sigugun,
+        sigugun=hall.sigugun,
         ongoing_exhibit_count=ongoing_exhibit_count,
         image_url=(
             storage.public_url(hall.image_key) if hall.image_key is not None else None

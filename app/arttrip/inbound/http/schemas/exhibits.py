@@ -6,7 +6,7 @@ from pydantic import Field
 from arttrip.application.domain.exhibit.exhibit_list_sort import ExhibitListSort
 from arttrip.application.domain.exhibit.exhibit_status import ExhibitStatus
 from arttrip.inbound.http.pagination import DEFAULT_PAGE_SIZE, PageSize
-from arttrip.inbound.http.query_params import RegionName, SearchText
+from arttrip.inbound.http.query_params import AreaName, SearchText
 from arttrip.inbound.http.schemas.base import ApiModel, QueryParams
 
 MAX_FILTER_VALUE: Final = 20
@@ -20,18 +20,16 @@ class ExhibitHallResponse(ApiModel):
     homepage_url: str | None
     opening_hours: str | None
     closed_days: str | None
-    region: str
     sido: str | None
-    city: str | None
+    sigugun: str | None
     latitude: float
     longitude: float
 
 
 class ExhibitHallSummaryResponse(ApiModel):
     name: str
-    region: str
     sido: str | None
-    city: str | None
+    sigugun: str | None
 
 
 class ExhibitDetailResponse(ApiModel):
@@ -70,13 +68,13 @@ class RecentExhibitListResponse(ApiModel):
     exhibits: list[ExhibitSummaryResponse]
 
 
-class RegionResponse(ApiModel):
-    region: str
+class SidoResponse(ApiModel):
+    sido: str
     image_url: str | None
 
 
-class RegionListResponse(ApiModel):
-    regions: list[RegionResponse]
+class SidoListResponse(ApiModel):
+    sidos: list[SidoResponse]
 
 
 class ExhibitListParams(QueryParams):
@@ -86,8 +84,7 @@ class ExhibitListParams(QueryParams):
     keyword: SearchText = None
     start_date: date | None = None
     end_date: date | None = None
-    region: list[RegionName] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
-    sido: list[RegionName] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
-    city: list[RegionName] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
+    sido: AreaName = None
+    sigugun: AreaName = None
     genre_ids: list[int] | None = Field(default=None, max_length=MAX_FILTER_VALUE)
     style_ids: list[int] | None = Field(default=None, max_length=MAX_FILTER_VALUE)

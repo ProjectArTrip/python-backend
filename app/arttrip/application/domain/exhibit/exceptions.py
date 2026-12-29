@@ -44,9 +44,9 @@ class ExhibitError(DomainException):
         )
 
     @classmethod
-    def unknown_region(cls) -> "ExhibitError":
+    def unknown_sido(cls) -> "ExhibitError":
         return cls(
-            code="EXHIBIT_REGION_UNKNOWN",
+            code="EXHIBIT_SIDO_UNKNOWN",
             message="지원하지 않는 지역입니다.",
         )
 
