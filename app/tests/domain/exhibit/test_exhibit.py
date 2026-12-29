@@ -273,3 +273,30 @@ class TestExhibit:
 
         # then
         assert hall.sigugun == sigugun
+
+    @pytest.mark.parametrize(
+        ("address", "sido"),
+        [
+            ("서울 종로구 세종대로 1", "서울특별시"),
+            ("광주광역시 동구 문화전당로 38", "전남광주통합특별시"),
+            ("전라남도 순천시 순천만길 513", "전남광주통합특별시"),
+            ("강원도 춘천시 중앙로 1", "강원특별자치도"),
+            ("종로구 세종대로 1", None),
+            ("광주시 오포읍 오포로 1", None),
+        ],
+    )
+    def test_시도는_정식_이름으로_바꾸고_모르는_값은_비워_둔다(
+        self, address: str, sido: str | None
+    ) -> None:
+        # when
+        hall = ExhibitHall.create(
+            name="새 전시관",
+            address=address,
+            opening_hours=None,
+            phone=None,
+            latitude=Decimal("0"),
+            longitude=Decimal("0"),
+        )
+
+        # then
+        assert hall.sido == sido

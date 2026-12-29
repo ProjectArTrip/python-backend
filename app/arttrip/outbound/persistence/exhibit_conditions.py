@@ -32,7 +32,12 @@ def build_exhibit_conditions(criteria: ExhibitFilter) -> list[ColumnElement[bool
         hall_conditions.append(exhibit_hall_table.c.sido == criteria.sido)
     if criteria.sigugun is not None:
         hall_conditions.append(
-            exhibit_hall_table.c.sigugun.startswith(criteria.sigugun, autoescape=True)
+            or_(
+                exhibit_hall_table.c.sigugun == criteria.sigugun,
+                exhibit_hall_table.c.sigugun.startswith(
+                    f"{criteria.sigugun} ", autoescape=True
+                ),
+            )
         )
     if hall_conditions:
         conditions.append(_hall_matches(*hall_conditions))
